@@ -12,7 +12,25 @@ import {
   type Department,
 } from "./engine";
 import type { ActionResult, ActivityView, CaseRow, CaseSummary, CaseView, Dashboard, OverviewView, WorkItem } from "./contract";
-import { DEFAULT_VIEWER, MOCK_NOW, mockCases, PEOPLE, personName, type MockCase } from "./data";
+import { decide, type Principal } from "../../../lib/auth/permissions";
+import { MOCK_NOW, mockCases, PEOPLE, personName, type MockCase } from "./data";
+import type { Person } from "./contract";
+
+const STAFF_ONLY = "Sign in as a staff member to see this.";
+
+/**
+ * Deny by default: no id, an unknown id, or a non-staff role gets nothing. The role check is the real
+ * permissions matrix (decide), not a local rule. The patient view is P5, so this staff read refuses patients.
+ */
+function staffViewer(viewerId: string | null | undefined, patientId?: string): ActionResult<Person> {
+  const viewer = viewerId ? PEOPLE.find((p) => p.id === viewerId) : undefined;
+  const principal: Principal | null = viewer ? { id: viewer.id, role: viewer.role, active: true, department: viewer.department } : null;
+  const d = decide(principal, "case.read", { patientId });
+  if (!d.allowed || !viewer || viewer.role === "patient" || !viewer.department) {
+    return { ok: false, code: "forbidden", message: d.allowed ? STAFF_ONLY : `${d.reason} ${STAFF_ONLY}` };
+  }
+  return { ok: true, data: viewer };
+}
 
 const CLOSED = new Set(["completed", "not_applicable"]);
 const ACTIVE_STATUSES = new Set(["requested", "in_progress", "on_hold", "ready_for_checkout"]);
@@ -87,7 +105,10 @@ function caseView(m: MockCase, now: string): CaseView {
   };
 }
 
-export async function getCaseViewMock(caseId: string, now = MOCK_NOW): Promise<ActionResult<CaseView>> {
+export async function getCaseViewMock(caseId: string, viewerId: string | null | undefined, now = MOCK_NOW): Promise<ActionResult<CaseView>> {
+  // Check who is asking before saying whether the case exists, so ids can't be probed while signed out.
+  const who = staffViewer(viewerId);
+  if (!who.ok) return who;
   const m = mockCases().find((c) => c.snapshot.id === caseId);
   if (!m) return { ok: false, code: "not_found", message: `No discharge case ${caseId}.` };
   return { ok: true, data: caseView(m, now) };
@@ -123,10 +144,11 @@ function byUrgency(x: WorkItem, y: WorkItem): number {
   return 0;
 }
 
-export async function getDashboardMock(viewerId: string = DEFAULT_VIEWER, now = MOCK_NOW): Promise<ActionResult<Dashboard>> {
-  const viewer = PEOPLE.find((p) => p.id === viewerId);
-  if (!viewer || !viewer.department) return { ok: false, code: "forbidden", message: "Sign in as a staff member to see the dashboard." };
-  const dept: Department = viewer.department;
+export async function getDashboardMock(viewerId: string | null | undefined, now = MOCK_NOW): Promise<ActionResult<Dashboard>> {
+  const who = staffViewer(viewerId);
+  if (!who.ok) return who;
+  const viewer = who.data;
+  const dept: Department = viewer.department!;
   const views = mockCases().map((m) => caseView(m, now));
   const active = views.filter((v) => ACTIVE_STATUSES.has(v.case.status));
 

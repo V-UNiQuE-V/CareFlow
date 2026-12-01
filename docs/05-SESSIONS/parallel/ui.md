@@ -171,6 +171,7 @@ The `verifier` subagent ran read-only against P3b. Verdict: **works as scoped on
 | 3 | Engine's not-evaluable message never shown; fixed text would be wrong for a cancelled case | Verdict shows the engine message + its owner ("Waiting on Administration"), then a per-status explanation (cancelled shows its reason) | `p3b-render`: every reason's words and owner appear in rendered HTML, for every case |
 | 4 | Requested case counted in "Waiting on Administration" while its row said "Not started by any department" | One rule, `actionableTasks()` in `mock/api.ts`, feeds both the work queues and the "Waiting on" column/tab | `p3b-ui-model`: waiting tab == cases in my queue, for all four roles |
 | 5 | "No due time" tasks sorted before dated ones (`"~"` sorts before digits in `localeCompare`) | Explicit comparator: overdue, then by due time, undated last | `p3b-ui-model`: due-time order, for all four roles |
+| 1 | Demo identity failed open to the discharge desk; case read had no role check | `getDemoViewerId()` returns `null` for no/unknown cookie; staff layout then shows only a "Who is signing in?" picker (`docs/screens/p3b/signin-light.png`). `getCaseViewMock` and `getDashboardMock` take a required viewer and gate on `decide(principal, "case.read")` from `src/lib/auth/permissions.ts`, plus staff-only (patient view is P5). Identity is checked before existence, so signed-out users can't probe case ids | `p3b-ui-model`: "deny by default": null/""/unknown/non-staff → `forbidden` on case and dashboard; all four staff roles allowed |
 | 6 | Requested case's "tasks closed" line said "Waiting on Administration" | Falls back to the owners of the open tasks that requirement covers (policy data) | `p3b-ui-model`: requested case's tasks line waits on Nursing and Billing |
 
 Both new guards for bugs 2 and 5 were mutation-checked: putting the old code back makes them fail.
@@ -183,7 +184,7 @@ Both new guards for bugs 2 and 5 were mutation-checked: putting the old code bac
 - The "patient can't load the dashboard" test was renamed to what it really checks (unknown or non-staff id).
 
 **Still open, needs the merge:**
-- Bug 1: the demo identity fails open to the discharge desk, and the case read has no role check. The real `getCurrentUser` must deny by default. Fix this when the mock is swapped.
+- Bug 1 is fixed in the mock (above). At merge, swap `getDemoViewerId`/`switchDemoUser` for `getCurrentUser`/`signInAs` and keep the same deny-by-default behaviour. `PEOPLE` has no patient, so the patient-role branch of `decide` is covered by feat/api's permission tests, not here [OBSERVED].
 - `motion`, Toaster and the copied primitives are unused until P3.6/P4.
 
 **Shared-file change:** `vitest.config.ts` gained `oxc: { jsx: { runtime: "automatic" } }`. tsconfig keeps `jsx: preserve` for Next, so without it no test can render a component. Keep it at merge.

@@ -22,7 +22,7 @@ function text(html: string): string {
 }
 
 async function render(id: string) {
-  const r = await getCaseViewMock(id);
+  const r = await getCaseViewMock(id, "u-admin-sen");
   if (!r.ok) throw new Error(r.message);
   const sheet = buildSignOff(r.data);
   const html = renderToStaticMarkup(createElement(SignOffSheet, { sheet, asOf: MOCK_NOW, discharged: r.data.discharged }));

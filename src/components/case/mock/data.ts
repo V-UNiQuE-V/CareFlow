@@ -33,7 +33,6 @@ export const PEOPLE: Person[] = [
   { id: "u-admin-sen", name: "Anita Sen", role: "admin", department: "administration" },
   { id: "u-admin-roy", name: "Rahul Roy", role: "admin", department: "administration" },
 ];
-export const DEFAULT_VIEWER = "u-admin-sen";
 export const personName = (id: string) => PEOPLE.find((p) => p.id === id)?.name ?? id;
 
 const ROLE_OF: Record<string, Role> = Object.fromEntries(PEOPLE.map((p) => [p.id, p.role]));

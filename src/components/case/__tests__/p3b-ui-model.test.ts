@@ -11,7 +11,7 @@ import { mockCases } from "../mock/data";
 import { buildSignOff } from "../sign-off";
 
 async function view(id: string) {
-  const r = await getCaseViewMock(id);
+  const r = await getCaseViewMock(id, "u-admin-sen");
   if (!r.ok) throw new Error(r.message);
   return r.data;
 }
@@ -43,7 +43,7 @@ describe("mock cases are legal engine histories (AC-08.4)", () => {
   });
 
   it("unknown case is a typed not_found failure, not an empty page", async () => {
-    const r = await getCaseViewMock("CF-NOPE");
+    const r = await getCaseViewMock("CF-NOPE", "u-admin-sen");
     expect(r).toMatchObject({ ok: false, code: "not_found" });
   });
 });
@@ -91,6 +91,21 @@ describe("why not ready (AC-08.3)", () => {
     const sheet = buildSignOff(await view("CF-2026-0139"));
     expect(sheet.notEvaluable?.message).toBe("Case is requested");
     expect(sheet.lines.every((l) => !l.met)).toBe(true);
+  });
+});
+
+describe("deny by default (FR-01, AC-09.4)", () => {
+  it("nobody signed in, or an unknown id, cannot read a case, and cannot tell whether it exists", async () => {
+    for (const id of [null, undefined, "", "garbage", "p-001"]) {
+      expect(await getCaseViewMock("CF-DEMO-001", id)).toMatchObject({ ok: false, code: "forbidden" });
+      expect(await getCaseViewMock("CF-NOPE", id)).toMatchObject({ ok: false, code: "forbidden" });
+    }
+  });
+
+  it("every staff member can read a case; the role check is the permissions matrix", async () => {
+    for (const uid of ["u-nurse-das", "u-bill-rao", "u-doc-mehta", "u-admin-sen"]) {
+      expect(await getCaseViewMock("CF-DEMO-001", uid)).toMatchObject({ ok: true });
+    }
   });
 });
 
@@ -149,8 +164,7 @@ describe("role dashboards (FR-13)", () => {
   });
 
   it("an unknown or non-staff id gets a typed forbidden failure, not a dashboard", async () => {
-    // Real role checks (patient role, deny-by-default session) arrive with getCurrentUser at merge; see ui.md.
-    for (const id of ["p-001", "garbage", ""]) expect(await getDashboardMock(id)).toMatchObject({ ok: false, code: "forbidden" });
+    for (const id of ["p-001", "garbage", "", null, undefined]) expect(await getDashboardMock(id)).toMatchObject({ ok: false, code: "forbidden" });
   });
 
   it("tasks with a due time come before tasks without one, earliest first (after overdue)", async () => {
