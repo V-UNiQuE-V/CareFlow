@@ -1,0 +1,12 @@
+{
+  "project_name": "CareFlow",
+  "onboarded": true,
+  "stage": "building: P2 engine done + reviewed (91 tests), no screens",
+  "current_focus": "Q-24 CareFlow design system, then P3 core case UI",
+  "next_question": "Q-24: CareFlow design system for P3 (PRD gives only §12 usability rules)",
+  "open_questions": 25,
+  "assumptions": 25,
+  "handoff_ready": false,
+  "last_session": "2026-12-01",
+  "last_updated": "2026-12-01"
+}
