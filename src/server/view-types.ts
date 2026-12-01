@@ -56,6 +56,8 @@ export interface ActivityView {
   title: string;
   ownerDepartment: Department;
   assignee: string | null;
+  /** Assignee's user id, for "is this task mine" checks (FR-04). */
+  assigneeId?: string | null;
   status: ActivityStatus;
   statusReason: string | null;
   dueAt: string | null;

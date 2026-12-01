@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { ClipboardCheck, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ClipboardCheck, LayoutDashboard, Menu, Search, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signInAsAction } from "../../server/actions";
 import { ThemeToggle } from "./theme-toggle";
@@ -37,6 +37,7 @@ interface Props {
 function titleFor(path: string, cases: ShellCase[]): string {
   const m = path.match(/^\/case\/([^/]+)/);
   if (m) return cases.find((c) => c.id === decodeURIComponent(m[1]))?.patient ?? decodeURIComponent(m[1]);
+  if (path.startsWith("/patients")) return "Patients";
   return "Dashboard";
 }
 
@@ -151,6 +152,12 @@ function SidebarBody({
             <Link href="/" className={item(path === "/")} aria-current={path === "/" ? "page" : undefined} title={collapsed ? "Dashboard" : undefined} onClick={onNavigate}>
               <LayoutDashboard className="size-[17px] shrink-0" strokeWidth={1.6} />
               {!collapsed && <span className="truncate">Dashboard</span>}
+            </Link>
+          </li>
+          <li>
+            <Link href="/patients" className={item(path.startsWith("/patients"))} aria-current={path.startsWith("/patients") ? "page" : undefined} title={collapsed ? "Patients" : undefined} onClick={onNavigate}>
+              <Search className="size-[17px] shrink-0" strokeWidth={1.6} />
+              {!collapsed && <span className="truncate">Patients</span>}
             </Link>
           </li>
         </ul>

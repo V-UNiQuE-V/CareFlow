@@ -4,6 +4,17 @@ last_updated: 2026-12-01
 ---
 # Session log
 
+## 2026-12-01 (P3 completed: 3.1, 3.3, 3.4, 3.6)
+- **Asked:** "complete the p3 items don't keep it open ended as i have to move to P5 as well".
+- **Did:**
+  - `server/requests.ts`: lookup and new request (D-37).
+  - `server/activities.ts`: task update (D-38).
+  - `server/history.ts` and `listStaff`.
+  - `/patients` page with a sidebar link; task controls on the case overview; History tab.
+- **Tests:** 200 unit pass (+15: `p3-leftovers`, `p3-activity-options`), `tsc` clean, e2e 7/7 (new `e2e/p3-flows.spec.ts`). Screens in `docs/screens/p3/`.
+- **Assumptions:** none new. Q-01 (valid admission), Q-04 (decision goes to the attending doctor) and Q-18 (due in 4 h) are applied to new requests.
+- **Next:** P5. Commit P3 + P4. `AGENTS.md`/`tsconfig.json` still carry Next's auto-edits (revert or commit).
+
 ## 2026-12-01 (P4: department screens + checkout)
 - **Asked:** "Phase P4 only… Build the UIs for 4.1 doctor documents… 4.2 nursing checklist + clearance, 4.3 billing… Then 4.4: checkout server action (admin only)… Then 4.5 Playwright e2e for Sc-A, B, C, D, H… Q-34… keep the current default, mark [ASSUMED]."
 - **Did:**

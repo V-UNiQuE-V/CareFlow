@@ -8,12 +8,15 @@ import { getDb } from "../db/client";
 import { redirect } from "next/navigation";
 import { getCurrentUser, signInAs } from "../lib/auth/session";
 import type { ActionResult } from "./result";
+import * as activityUpdates from "./activities";
 import * as assignment from "./assignment";
 import * as billing from "./billing";
 import * as checkout from "./checkout";
 import * as docs from "./documents";
+import * as history from "./history";
 import * as notifications from "./notifications";
 import * as nursing from "./nursing";
+import * as requests from "./requests";
 import * as views from "./views";
 
 type Core<I, O> = (db: ReturnType<typeof getDb>, actorId: string, input: I) => Promise<ActionResult<O>>;
@@ -90,6 +93,27 @@ export async function confirmCheckoutAction(input: { caseId: string }) {
 }
 export async function reopenCaseAction(input: { caseId: string; reason: string }) {
   return asUser(checkout.reopenDischargedCase, input);
+}
+
+// ── Lookup + new discharge request (FR-02, FR-03, BUILD-PLAN 3.1) ──
+export async function searchPatientsAction(query: string) {
+  return asUser(requests.searchPatients, query);
+}
+export async function createDischargeRequestAction(input: requests.CreateRequestInput) {
+  return asUser(requests.createDischargeRequest, input);
+}
+
+// ── Activity update (FR-04, BUILD-PLAN 3.3) ──
+export async function updateActivityAction(input: activityUpdates.UpdateActivityInput) {
+  return asUser(activityUpdates.updateActivity, input);
+}
+export async function listStaffAction() {
+  return asUser((db, actorId) => views.listStaff(db, actorId), undefined);
+}
+
+// ── Case history (FR-12, BUILD-PLAN 3.4) ──
+export async function getCaseHistoryAction(caseId: string) {
+  return asUser(history.getCaseHistory, caseId);
 }
 
 // ── Reassignment (FR-04) ──

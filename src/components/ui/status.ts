@@ -49,3 +49,9 @@ export const PAYMENT_STATUS: Record<PaymentStatus, StatusMeta> = {
   verified: { label: "Verified", icon: "badge-check", tone: "done" },
   rejected: { label: "Rejected", icon: "circle-x", tone: "blocked" },
 };
+
+/** Patient record flags (AC-02.3): advisory, never merged automatically. */
+export const PATIENT_FLAG: Record<"possible_duplicate" | "incomplete", StatusMeta> = {
+  possible_duplicate: { label: "Possible duplicate", icon: "copy", tone: "attention" },
+  incomplete: { label: "Incomplete record", icon: "circle-alert", tone: "attention" },
+};

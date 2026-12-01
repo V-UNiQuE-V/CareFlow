@@ -157,3 +157,23 @@ export function getStaffNames(db: Db, actorId: string): Promise<ActionResult<Rec
     return Object.fromEntries(await nameMap(db));
   });
 }
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  role: "doctor" | "nurse" | "billing" | "admin";
+  department: Department;
+}
+
+/** Active staff, for the admin's assign / reassign picker (FR-04). Staff only. */
+export function listStaff(db: Db, actorId: string): Promise<ActionResult<StaffMember[]>> {
+  return runRead(db, actorId, "case.read", undefined, async (actor) => {
+    if (actor.role === "patient") failure("forbidden", "The staff list is staff-only.");
+    const rows = await db.select({ id: users.id, name: users.name, role: users.role, active: users.active, isSystem: users.isSystem }).from(users);
+    const dept = { doctor: "clinical", nurse: "nursing", billing: "billing", admin: "administration" } as const;
+    return rows
+      .filter((u) => u.active && !u.isSystem && u.role !== "patient")
+      .map((u) => ({ id: u.id, name: u.name, role: u.role as StaffMember["role"], department: dept[u.role as StaffMember["role"]] }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+}

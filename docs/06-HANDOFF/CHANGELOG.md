@@ -6,6 +6,18 @@ last_updated: 2026-12-01
 
 User-visible changes only. Newest first.
 
+## 2026-12-01 (P3 completed: lookup, new request, task controls, history)
+- **Patients** (sidebar): find a patient by name, MRN or admission number. Each patient shows:
+  - possible-duplicate and incomplete-record flags;
+  - each admission;
+  - any open discharge case.
+- **Start a discharge request** (doctors): from a current admission, with an optional expected leaving time. It opens the new case at Requested. A second request on the same admission is refused, and the lookup links to the open case instead.
+- **Task controls** on the case overview:
+  - Your department can start, block (with a reason), unblock, reject (with a reason), rework, or mark a task not applicable where policy allows.
+  - Tasks completed on another page link to that page.
+  - Administrators assign tasks, and reassign them with a reason.
+- **History tab:** every change to the case in plain words, with who, when and the reason, newest first. It can be filtered by case, tasks, documents, nursing, billing or refused attempts.
+
 ## 2026-12-01 (P4: department screens and checkout)
 - **Case sections:** every case now has tabs: Overview, Documents, Nursing, Billing, Checkout.
 - **Documents (doctors):** record the clinical discharge decision. Write the discharge summary and patient instructions by hand. Every save is a new version. Approve a version to make it official, or reject it with a reason. Other roles can read but not change.

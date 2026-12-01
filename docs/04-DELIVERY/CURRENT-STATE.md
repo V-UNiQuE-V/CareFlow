@@ -6,9 +6,9 @@ last_updated: 2026-12-01
 # Current state (1 Dec 2026, end of P3a + P3b)
 
 ## Summary `[OBSERVED]`
-- Engine, server actions, the dashboard, the case view and the four P4 department screens are real and tested (1 Dec, P4).
-- **185 unit tests pass (26 files), `tsc` clean. Playwright e2e 4/4 pass** (Sc-D, Sc-H, Sc-C/B, Sc-A) on `data/e2e.db`.
-- No AI, no patient view, no history tab, no lookup/new-request screen yet.
+- **P3 and P4 are complete (1 Dec).** Real and tested: the engine, the server actions, the dashboard, patient lookup and new request, the case overview with task controls, the four department screens, checkout and history.
+- **200 unit tests pass (28 files), `tsc` clean. Playwright e2e 7/7 pass** (`discharge.spec.ts` Sc-D/H/C/B/A, `p3-flows.spec.ts` lookup → request → tasks → history) on `data/e2e.db`.
+- No AI, no notification bell, no patient view (P5). P3 + P4 are not committed yet.
 - Earlier state (P1/P2 detail) is in `99-ARCHIVE/CURRENT-STATE-P2-2026-12-01.md`.
 
 ## What exists
@@ -21,6 +21,8 @@ last_updated: 2026-12-01
 | Sign-in | Demo only (D-04): cookie `cf_uid` via `signInAs`; deny by default (D-32). **Not real authentication** |
 | Notifications | Logic real (derived from audit log, D-28); no bell UI |
 | P4 screens `/case/[id]/{documents,nursing,billing,checkout}` | Real: every form calls a server action; success only on `ok: true`, failures keep input (D-33). Controls hidden by role; server re-checks |
+| `/patients` lookup + new request | Real (D-37). Doctors only start requests; Q-01 checks are enforced on the server |
+| Task controls on `/case/[id]` + `/case/[id]/history` | Real (D-38). Controls come from `activity-options.ts`, and the server re-checks. History is read from `audit_log` |
 | Checkout `src/server/checkout.ts` | Real: confirm (admin), lock, reopen with reason; stamps case + admission (D-34). Reopen → admission active is `[ASSUMED]` (Q-39) |
 
 ## Real vs mocked / placeholder
@@ -31,7 +33,6 @@ last_updated: 2026-12-01
   - The activity template (Q-03), permission matrix (Q-05), checklist items (Q-16) and demo charges.
 - **Not stored yet:** `missingFields` on document versions is always `[]` until P5 AI drafting.
 - **Not built:**
-  - P3 3.1 lookup / new request, 3.3 activity-update action + reassignment UI, 3.4 history tab.
   - P5 AI, bell UI, patient view.
 
 ## Known problems / drift

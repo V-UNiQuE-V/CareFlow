@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
 import { DEPARTMENT_LABEL, formatInr } from "../../lib/workflow";
 import { ActivityStatusBadge, AiDraftLabel, OverdueBadge } from "../ui/badges";
 import { span, when } from "./format";
 import { DEPARTMENTS_IN_ORDER, type ActivityView, type CaseView, type DocumentVersionView } from "../../server/view-types";
 
 /** AC-08.1: every activity, its owner, its status, in one view, grouped by the department that owns it. */
-export function ActivityLanes({ view, asOf }: { view: CaseView; asOf: string }) {
+/** `controls` renders per-task actions under each row (3.3); omitted, the lanes are read-only. */
+export function ActivityLanes({ view, asOf, controls }: { view: CaseView; asOf: string; controls?: (a: ActivityView) => ReactNode }) {
   return (
     <section aria-labelledby="activities" className="space-y-4">
       <h2 id="activities" className="font-display text-[28px] leading-[1.1]">
@@ -25,7 +27,7 @@ export function ActivityLanes({ view, asOf }: { view: CaseView; asOf: string }) 
               </h3>
               <ul className="mt-2">
                 {acts.map((a) => (
-                  <ActivityRow key={a.id} a={a} asOf={asOf} />
+                  <ActivityRow key={a.id} a={a} asOf={asOf} controls={controls?.(a)} />
                 ))}
               </ul>
             </div>
@@ -36,7 +38,7 @@ export function ActivityLanes({ view, asOf }: { view: CaseView; asOf: string }) 
   );
 }
 
-function ActivityRow({ a, asOf }: { a: ActivityView; asOf: string }) {
+function ActivityRow({ a, asOf, controls }: { a: ActivityView; asOf: string; controls?: ReactNode }) {
   return (
     <li className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
       <div className="min-w-0">
@@ -61,6 +63,7 @@ function ActivityRow({ a, asOf }: { a: ActivityView; asOf: string }) {
             {a.statusReason}
           </p>
         ) : null}
+        {controls}
       </div>
       <div className="flex flex-wrap gap-2 sm:justify-end">
         <ActivityStatusBadge status={a.status} />

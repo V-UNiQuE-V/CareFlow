@@ -7,6 +7,10 @@ import {
   Bot,
   Check,
   ClipboardList,
+  Copy,
+  CircleExclamationPoint,
+  History,
+  UserPlus,
   FileText,
   Hourglass,
   Lock,
@@ -55,6 +59,10 @@ const ICONS = {
   receipt: Receipt,
   "rotate-ccw": RotateCcw,
   stethoscope: Stethoscope,
+  copy: Copy,
+  "circle-alert": CircleExclamationPoint,
+  history: History,
+  "user-plus": UserPlus,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

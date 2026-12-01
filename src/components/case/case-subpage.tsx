@@ -10,7 +10,7 @@ import { CaseStatusBadge } from "../ui/badges";
 import { Icon, type IconName } from "../ui/icons";
 import { BedTag } from "./dashboard";
 
-export type CaseSection = "overview" | "documents" | "nursing" | "billing" | "checkout";
+export type CaseSection = "overview" | "documents" | "nursing" | "billing" | "checkout" | "history";
 
 const SECTIONS: { key: CaseSection; label: string; icon: IconName; path: string }[] = [
   { key: "overview", label: "Overview", icon: "clipboard-list", path: "" },
@@ -18,6 +18,7 @@ const SECTIONS: { key: CaseSection; label: string; icon: IconName; path: string 
   { key: "nursing", label: "Nursing", icon: "stethoscope", path: "/nursing" },
   { key: "billing", label: "Billing", icon: "receipt", path: "/billing" },
   { key: "checkout", label: "Checkout", icon: "door-open", path: "/checkout" },
+  { key: "history", label: "History", icon: "history", path: "/history" },
 ];
 
 export function CaseNav({ caseId, current }: { caseId: string; current: CaseSection }) {

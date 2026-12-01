@@ -63,12 +63,12 @@ flowchart LR
 **Paths owned:** `src/app/(staff)/**` (except `case/[id]/{documents,nursing,billing,checkout}`), `src/components/case/**`, `src/components/ui/**`, `src/app/globals.css`
 **FRs:** FR-02, FR-03, FR-04, FR-08, FR-12, FR-13
 - [x] 3.0 Replace NiryatIQ DESIGN-SYSTEM.md with CareFlow's (Q-24). Rewritten 1 Dec from the built tokens (D-30, D-31)
-- [ ] 3.1 Patient/admission lookup; "new discharge request" (doctor only)
+- [x] 3.1 Patient/admission lookup; "new discharge request" (doctor only). `/patients`, `server/requests.ts` (D-37). Tests: `p3-leftovers`, `e2e/p3-flows.spec.ts`
 - [x] 3.2 Case view: all activities, owner, status (text+icon), "why not ready". Reads `getCaseViewAction`. Tests: `p3b-views`, `p3b-ui-model`, `p3b-render` (FR-08, B-07)
-- [ ] 3.3 Activity update + reassignment with reasons. **Reassignment server done** (`assignActivityAction`, `fr-04-reassign.test.ts`). Generic activity update action and both UIs still to build
-- [ ] 3.4 Case history tab (FR-12)
+- [x] 3.3 Activity update + reassignment with reasons. `updateActivityAction` (D-38) + controls on the case overview. Tests: `fr-04-reassign`, `p3-leftovers`, `p3-activity-options`, e2e
+- [x] 3.4 Case history tab (FR-12). `/case/[id]/history`, `server/history.ts`. Tests: `p3-leftovers`, e2e
 - [x] 3.5 Operational overview: active, awaiting action, overdue, ready, completed (FR-13). Role dashboard on `getDashboardAction`. Tests: `p3b-views`, `p3b-ui-model`
-- [ ] 3.6 Failure states: every mutation shows real success/failure, keeps input (B-06). **Done for every P4 form** (`useCaseAction`, D-33); reassignment and activity-update UIs (3.3) still to build
+- [x] 3.6 Failure states: every mutation shows real success/failure, keeps input (B-06). Every form uses `useCaseAction` (D-33). e2e proves refused reassign/block keep the input
 
 ## P4 Department modules + checkout
 **Paths owned:** `src/app/(staff)/case/[id]/documents/**`, `src/app/(staff)/case/[id]/nursing/**`, `src/app/(staff)/case/[id]/billing/**`, `src/app/(staff)/case/[id]/checkout/**`, `src/lib/billing/**`, `src/lib/documents/**`
@@ -100,6 +100,6 @@ flowchart LR
 - [ ] 6.5 Run `handoff` skill; HANDOFF.md filled
 
 ## Next 3
-1. P3 leftovers: 3.1 lookup / new request, 3.3 activity update + reassignment UI, 3.4 history tab (finishes 3.6).
-2. P5: AI drafting assist, notifications bell, patient view.
-3. Owner answers Q-34 (four-eyes payment verify) and skims Q-32…Q-39.
+1. P5: AI drafting assist, notifications bell, patient view.
+2. Owner answers Q-34 (four-eyes payment verify) and skims Q-32…Q-39.
+3. Commit P3 + P4 (not committed yet).

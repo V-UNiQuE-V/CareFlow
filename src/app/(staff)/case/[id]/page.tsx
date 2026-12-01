@@ -8,13 +8,16 @@ import { buildSignOff } from "../../../../components/case/sign-off";
 import { SignOffSheet } from "../../../../components/case/sign-off-sheet";
 import { CaseStatusBadge } from "../../../../components/ui/badges";
 import { Icon } from "../../../../components/ui/icons";
-import { getCaseViewAction } from "../../../../server/actions";
+import { ActivityControls } from "../../../../components/case/activity-controls";
+import { activityOptions } from "../../../../components/case/activity-options";
+import { getCurrentUser } from "../../../../lib/auth/session";
+import { getCaseViewAction, listStaffAction } from "../../../../server/actions";
 
 export const metadata = { title: "Discharge case, CareFlow" };
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = await getCaseViewAction(decodeURIComponent(id));
+  const [r, user, staff] = await Promise.all([getCaseViewAction(decodeURIComponent(id)), getCurrentUser(), listStaffAction()]);
 
   if (!r.ok && r.code === "not_found") notFound(); // real 404, with the page in ./not-found.tsx
   if (!r.ok) {
@@ -69,7 +72,23 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
         <div className="min-w-0 space-y-10 lg:order-1 lg:col-span-7">
-          <ActivityLanes view={v} asOf={asOf} />
+          <ActivityLanes
+            view={v}
+            asOf={asOf}
+            controls={(a) => (
+              <ActivityControls
+                caseId={v.case.id}
+                activityId={a.id}
+                title={a.title}
+                options={activityOptions(a, user, {
+                  caseId: v.case.id,
+                  locked: v.case.status === "discharged" || v.case.status === "cancelled",
+                  staff: staff.ok ? staff.data : [],
+                  assigneeId: a.assigneeId ?? null,
+                })}
+              />
+            )}
+          />
           <DocumentsPanel view={v} asOf={asOf} />
           <MoneyPanel view={v} />
         </div>
