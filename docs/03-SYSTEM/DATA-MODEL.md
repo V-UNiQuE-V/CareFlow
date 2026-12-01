@@ -46,7 +46,7 @@ erDiagram
 ## Not built yet (planned)
 | Entity | Phase |
 |---|---|
-| `checklist_item` (nursing checklist, Q-16) | P4 |
+| `checklist_item` (nursing checklist, Q-16) | P4. **Until then (D-28):** item state = latest `checklist_item` audit event per item (`src/server/nursing.ts`) |
 | `notification` (unique recipient + event key) | P5 |
 
 ## Derived values (computed by the engine, never stored)
@@ -58,3 +58,5 @@ erDiagram
 
 ## Retention
 Prototype: keep everything; no delete paths (Q-10). The real retention policy is the hospital's decision.
+
+> **1 Dec (P3a, D-28):** notifications are derived from committed `audit_log` rows (`src/lib/notify/rules.ts`, `src/server/notifications.ts`). "Read" is a `notification.read` audit event. There is no `notification` table yet. Proposed tables if wanted: `checklist_item(id, case_id, key, status, reason, updated_by_id, updated_at, unique(case_id,key))` and `notification(id, recipient_id, case_id, key, kind, text, created_at, read_at, unique(recipient_id,key))`.

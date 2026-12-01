@@ -5,9 +5,13 @@ last_updated: 2026-12-01
 ---
 # CareFlow prototype: build plan
 
-> **Status 1 Dec 2026:** P0, P1 done (role switcher UI moved to P3). **P2 done** incl. Opus review (2 bugs fixed, D-23/D-24): 91 tests pass, `tsc` clean. Q-27…Q-31 resolved from PRD-SOURCE (D-25).
+> **Status 1 Dec 2026:** P0–P2 done. **P3 partly done:**
+> - P3a, the server side of P4 4.1–4.3 + reassignment + notifications, is built and tested.
+> - P3b, the case view and role dashboards, is wired to real reads.
 >
-> **Next 3:** (1) Q-24 CareFlow design system (PRD gives only §12 usability rules) · (2) P3 core case UI wiring server actions to the engine · (3) owner skims Q-01…Q-12 defaults.
+> 166 tests pass, `tsc` clean, merged on `main`. Q-24 answered (DESIGN-SYSTEM.md rewritten).
+>
+> **Next 3:** (1) P4 department screens on the P3a server actions (4.1–4.3), then checkout 4.4 · (2) P3 leftovers 3.1, 3.3, 3.4, 3.6 · (3) owner skims Q-32…Q-38.
 
 **Target:** a local (then deployable) prototype that passes Scenarios A–H end to end on synthetic data, and still works with AI off.
 **Read first:** `02-PRODUCT/PRD.md` (what), `02-PRODUCT/WORKFLOWS.md` (flows), `03-SYSTEM/SYSTEM-ARCHITECTURE.md` (how).
@@ -41,7 +45,7 @@ flowchart LR
 - [x] 1.1 Scaffold app per D-01, D-07, D-08 (Tailwind/Playwright installed, configured in P3/P6)
 - [x] 1.2 Drizzle schema + migrations 0000 (init) and 0001 (append-only triggers). checklist_item → P4, notification → P5
 - [x] 1.3 Synthetic seed: 5 roles, ~8 staff users, ~6 patients incl. one with 2 admissions and one possible duplicate (AC-02.1, AC-02.3)
-- [ ] 1.4 Role switcher + `can(user, action, resource)` permission module (Q-05 matrix). **Partial:** `can()`, session sign-in/out and patient link are done; the visible switcher UI moves to P3 (needs design system, Q-24)
+- [x] 1.4 Role switcher + `can(user, action, resource)` permission module (Q-05 matrix). The switcher UI was built in P3: a "Who is signing in?" screen plus a "Viewing as" switch, both through `signInAs`. Deny by default is tested in `src/server/__tests__/p3b-views.test.ts`
 - [x] 1.5 Unit tests: permission matrix (Sc-D groundwork), patient≠admission, audit transaction (Sc-G groundwork)
 
 ## P2 Workflow engine + audit (core risk, Opus review)
@@ -58,21 +62,21 @@ flowchart LR
 ## P3 Core case experience
 **Paths owned:** `src/app/(staff)/**` (except `case/[id]/{documents,nursing,billing,checkout}`), `src/components/case/**`, `src/components/ui/**`, `src/app/globals.css`
 **FRs:** FR-02, FR-03, FR-04, FR-08, FR-12, FR-13
-- [ ] 3.0 Replace NiryatIQ DESIGN-SYSTEM.md with CareFlow's (Q-24) before any UI
+- [x] 3.0 Replace NiryatIQ DESIGN-SYSTEM.md with CareFlow's (Q-24). Rewritten 1 Dec from the built tokens (D-30, D-31)
 - [ ] 3.1 Patient/admission lookup; "new discharge request" (doctor only)
-- [ ] 3.2 Case view: all activities, owner, status (text+icon), "why not ready"
-- [ ] 3.3 Activity update + reassignment with reasons
+- [x] 3.2 Case view: all activities, owner, status (text+icon), "why not ready". Reads `getCaseViewAction`. Tests: `p3b-views`, `p3b-ui-model`, `p3b-render` (FR-08, B-07)
+- [ ] 3.3 Activity update + reassignment with reasons. **Reassignment server done** (`assignActivityAction`, `fr-04-reassign.test.ts`). Generic activity update action and both UIs still to build
 - [ ] 3.4 Case history tab (FR-12)
-- [ ] 3.5 Operational overview: active, awaiting action, overdue, ready, completed (FR-13)
+- [x] 3.5 Operational overview: active, awaiting action, overdue, ready, completed (FR-13). Role dashboard on `getDashboardAction`. Tests: `p3b-views`, `p3b-ui-model`
 - [ ] 3.6 Failure states: every mutation shows real success/failure, keeps input (B-06)
 
 ## P4 Department modules + checkout
 **Paths owned:** `src/app/(staff)/case/[id]/documents/**`, `src/app/(staff)/case/[id]/nursing/**`, `src/app/(staff)/case/[id]/billing/**`, `src/app/(staff)/case/[id]/checkout/**`, `src/lib/billing/**`, `src/lib/documents/**`
 **FRs:** FR-05, FR-06, FR-07, FR-11 · **Scenarios:** A, B, C, D, F (manual path), H
-- [ ] 4.1 Doctor documents: manual write, versioning, approve/reject (doctor only)
-- [ ] 4.2 Nursing checklist (Q-16) + nursing clearance
-- [ ] 4.3 Billing: charges, payments (unverified → verified), adjustments (Q-21), insurance status, financial clearance
-- [ ] 4.4 Checkout: blocked list or confirm (admin only, Q-09); lock; reopen with reason (Q-12)
+- [ ] 4.1 Doctor documents: manual write, versioning, approve/reject (doctor only). **Server done** (P3a, `fr-05-documents.test.ts`). UI pending
+- [ ] 4.2 Nursing checklist (Q-16) + nursing clearance. **Server done** (P3a, `fr-06-nursing.test.ts`). UI pending
+- [ ] 4.3 Billing: charges, payments (unverified → verified), adjustments (Q-21), insurance status, financial clearance. **Server done** (P3a, `fr-07-billing.test.ts`). UI pending
+- [ ] 4.4 Checkout: blocked list or confirm (admin only, Q-09); lock; reopen with reason (Q-12). Engine has `confirmDischarge`/`reopenCase`; server action not built yet
 - [ ] 4.5 e2e: Sc-A, Sc-B, Sc-C, Sc-D, Sc-H
 
 ## P5 AI assist, notifications, patient view
@@ -81,7 +85,7 @@ flowchart LR
 - [ ] 5.1 Load `claude-api` skill; `src/lib/llm` with `LLM_MODE` (D-06); no imports from `src/lib/workflow` write paths
 - [ ] 5.2 Discharge-summary draft (marked AI-assisted, missing fields listed, status draft) — Sc-F
 - [ ] 5.3 Case status summary for staff; plain-language patient explanation from **approved** content only
-- [ ] 5.4 In-app notifications with dedupe (D-09)
+- [ ] 5.4 In-app notifications with dedupe (D-09). **Logic + server done** (P3a, D-28, `fr-10-rules.test.ts`). Bell UI pending
 - [ ] 5.5 Patient view via access link: read-only, own case only (Q-14)
 - [ ] 5.6 `LLM_MODE=off` run: full workflow completes (Sc-E)
 - [ ] 5.7 Record fixtures (owner-approved step)
@@ -96,6 +100,6 @@ flowchart LR
 - [ ] 6.5 Run `handoff` skill; HANDOFF.md filled
 
 ## Next 3
-1. Q-24: CareFlow design system before any UI.
-2. P3 core case experience.
-3. Start P1.
+1. P4: department screens (documents, nursing, billing) on the existing P3a actions, then the checkout action and screen (4.4).
+2. P3 leftovers: 3.1 lookup / new request, 3.3 activity update UI, 3.4 history tab, 3.6 failure states (these come naturally with the P4 forms).
+3. Owner skims Q-32…Q-38 (P3 assumptions).

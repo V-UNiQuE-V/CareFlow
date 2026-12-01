@@ -38,7 +38,7 @@ All 12 rules come from PRD §10.3 `[CONFIRMED]`. The PRD does not define them pr
 | Q-21 | Can billing adjustments (discounts/write-offs) be recorded at all in v1? (§5.4) | Billing scope | Yes, recorded by billing with reason; no approval workflow; AI never proposes them. | Open |
 | Q-22 | Which AI provider, and is sending synthetic data to it acceptable? (§9.6) | Integration + privacy | Anthropic API, synthetic data only, `LLM_MODE=fixture` by default. | Open |
 | Q-23 | Performance / availability targets (§12) | Testing | None for prototype; page interactions feel < 400 ms locally. | Open |
-| Q-24 | Who owns `docs/03-SYSTEM/DESIGN-SYSTEM.md`? It currently holds **NiryatIQ's** design system. | Any UI work reads §0–§1 as hard rules | Treat as placeholder; rewrite for CareFlow before P3 UI work. | Open |
+| Q-24 | Who owns `docs/03-SYSTEM/DESIGN-SYSTEM.md`? It currently holds **NiryatIQ's** design system. | Any UI work reads §0–§1 as hard rules | Treat as placeholder; rewrite for CareFlow before P3 UI work. | **Answered 1 Dec**: owner wants NiryatIQ's framework and look ("I want UI like this"). DESIGN-SYSTEM.md rewritten for CareFlow (D-30) |
 | Q-25 | What happens when two staff edit the same activity at once? (not in PRD) | Data consistency (§12 Reliability) | Version check: the second save is refused with "changed by X, reload". | Open |
 | Q-26 | Which patient fields must be present for a record to count as complete? (FR-02 AC-02.3) | "Incomplete" flag | full name, date of birth and sex [ASSUMED] (`src/db/queries/patients.ts`) | Open |
 | Q-27 | Can a case that is already Ready for checkout be cancelled? (WF-02 has no such arrow; P2) | Cancel button availability | No: the case must regress first (engine refuses) [ASSUMED] | Open |
@@ -47,4 +47,15 @@ All 12 rules come from PRD §10.3 `[CONFIRMED]`. The PRD does not define them pr
 | Q-30 | Can an activity be marked N/A before anyone is assigned? (WF-03 shows N/A only from Assigned; P2) | N/A flow | No: assign first, then N/A [ASSUMED] | Open |
 | Q-31 | Q-06 lets clinical staff mark the *patient instructions* activity N/A, but Q-08 requires approved patient instructions for checkout. Which wins? (P2 review) | A case could get stuck after an N/A | Q-08 wins: checkout still needs approved instructions (engine fails closed). Same for the nursing-clearance activity vs the clearance record (D-21) [ASSUMED] | Open |
 
-Counts (1 Dec, end of P2): 25 open · 25 with an `[ASSUMED]` default · Q-13, Q-27…Q-31 answered (Q-27…Q-31 from PRD-SOURCE).
+## C. Raised in P3 (1 Dec)
+| ID | Question | Why it matters | Default `[ASSUMED]` | Status |
+|---|---|---|---|---|
+| Q-32 | Does correcting an already-recorded nursing checklist item need a reason? (AC-06.4 says only "traceable") | Nursing screen | Yes, a reason is required | Open |
+| Q-33 | Reassignment rules | Admin screen | A reason is needed when replacing a named assignee; a first assignment from the queue needs none. The assignee must be an active staff member of the owning department | Open |
+| Q-34 | Billing authority | Money safety | Any billing user may verify a payment, **including the one who recorded it** (no four-eyes rule in the PRD; **worth asking the hospital**). "Bill prepared" needs at least one charge. Granting financial clearance completes payment reconciliation. Clearances are revoked by the role that grants them, with a reason | Open |
+| Q-35 | Who gets which notification? (FR-10) | Noise vs missed work | Assigned → assignee. Blocked/rejected → admins + assignee. Ready → admins. On hold → admins + requesting doctor. Draft saved → requesting doctor. Draft rejected → its author. Clearance changes → admins. Unverified payment → billing. Discharged → requesting doctor. Never yourself. No patient feed in v1 | Open |
+| Q-36 | AC-05.5: may a doctor approve a draft that still lists missing fields? | Sc-F | Not blocked yet (the missing-field marker format comes with P5 AI drafting). Revisit in P5 | Open |
+| Q-37 | Should staff see overdue counts for *other* departments? (FR-13 says "authorized users") | Dashboard | Yes, every staff role sees all departments' delays | Open |
+| Q-38 | Who owns a newly requested case before any department starts? | "Waiting on" wording | The engine attributes "Case is requested" to Administration; the dashboard lists the departments with open tasks | Open |
+
+Counts (1 Dec, end of P3 server + case view/dashboard): 31 open · 31 with an `[ASSUMED]` default · Q-13, Q-24, Q-27…Q-31 answered.

@@ -4,6 +4,25 @@ last_updated: 2026-12-01
 ---
 # Session log
 
+## 2026-12-01 (P3a + P3b: parallel API/UI sessions, merged)
+- **Asked:**
+  - Two parallel sessions: "Phase P3a only…" (server) and "Phase P3b only… Role dashboards, case detail with 'why not ready'… Mock the API from the contract".
+  - Then "I want UI like this [NiryatIQ]… the exact frontend framework", "Use the verifier subagent on phase P3b", "Just fix all the bugs and sync everything on github".
+  - Then: merge, "Wire the UI to feat/api's real read actions and getCurrentUser/signInAs… keeping the 'nobody signed in sees nothing' behaviour", run doc-sync, delete the parallel notes.
+  - Last: "what ever needs to be done do so. So, that i can move onto the p4".
+- **Did:**
+  - P3a server actions (D-26…D-29).
+  - P3b dashboard + case view with the sign-off sheet (D-31), on the NiryatIQ stack (D-30).
+  - Verifier round: bugs 1–6 fixed. Bug 1 (identity failed open) → deny by default.
+  - Added the staff reads `src/server/views.ts` (D-32); mocks became test fixtures.
+  - Branches merged to `main` and pushed to github.com/V-UNiQuE-V/CareFlow.
+  - DESIGN-SYSTEM.md rewritten for CareFlow (Q-24 answered).
+  - Parallel notes folded in and archived (`99-ARCHIVE/parallel-*.md`).
+- **State:** 166/166 tests, `tsc` clean. Ticked 1.4, 3.0, 3.2, 3.5. Server done for 4.1–4.3 and 5.4 (UI pending).
+- **Assumptions:** Q-32…Q-38 added (checklist corrections, reassignment, billing four-eyes, notification recipients, AC-05.5, overdue visibility, requested-case owner).
+- **Real vs mocked:** all screens read the DB. The demo sign-in is not real auth. CF-DEMO-001 due times are Q-18 placeholders.
+- **Next:** P4 department screens on the P3a actions, then checkout (4.4). P3 leftovers 3.1/3.3/3.4/3.6.
+
 ## 2026-12-01 (P2 follow-up: questions from PRD)
 - **Asked:** "whatever needs to be done is already mentioned in docs-PRODUCTPRD-SOURCE.md" (reply to the Q-27…Q-31 / Q-24 asks).
 - **Did:** answered Q-27…Q-31 from PRD §10.1, §10.3 #6, §10.4, §12; three defaults changed (D-25). New check options `orActivityNotApplicable`, `requireSettledBalance`; `prd-rules.test.ts`. 91/91 tests, `tsc` clean.

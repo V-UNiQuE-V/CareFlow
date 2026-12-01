@@ -1,11 +1,18 @@
 ---
 doc: system-architecture (prototype)
-status: partly built (P1)
+status: partly built (P3)
 last_updated: 2026-12-01
 ---
 # CareFlow system architecture
 
-> **Exists today (1 Dec, P1)** `[OBSERVED]`: Next.js 16 shell, `src/db` (schema, migrations, `audited()`), `src/lib/auth` (permissions, users, session), `data/seed`. **Not yet:** `src/lib/workflow`, `lib/llm`, `lib/notify`, any page. Stack accepted (Q-13); see DECISIONS D-01…D-16.
+> **Exists today (1 Dec, P3)** `[OBSERVED]`:
+> - Next.js 16 app on the NiryatIQ UI stack (D-30).
+> - `src/db` (schema, migrations, `audited()`), `src/lib/auth` (permissions, users, session), `data/seed`.
+> - `src/lib/workflow` (engine), `src/lib/nursing`, `src/lib/notify` (pure rules).
+> - `src/server` (server actions + core functions, D-26…D-29, D-32).
+> - Staff pages `/` (dashboard) and `/case/[id]`.
+>
+> **Not yet:** `lib/llm`, the patient view, and the department / checkout pages.
 
 ## 1. Shape
 ```mermaid
@@ -43,27 +50,27 @@ flowchart TB
 ## 2. Requirement → module → test (PR table)
 | Req | Module(s) | Test (planned) | Exists |
 |---|---|---|---|
-| FR-01 | `lib/auth` | `src/lib/auth/__tests__/fr-01-permissions.test.ts`, `fr-01-users.test.ts`; `e2e/sc-d` planned | Partial: matrix, deactivation, audited role change. No UI |
+| FR-01 | `lib/auth`, `server/run.ts`, `server/views.ts`, `app/(staff)/layout.tsx` | `fr-01-permissions.test.ts`, `fr-01-users.test.ts`, `src/server/__tests__/p3b-views.test.ts`; `e2e/sc-d` planned | Partial: matrix, deactivation, audited role change, refusals audited (D-27), deny-by-default sign-in screen (D-32). No user-admin UI |
 | FR-02 | `db/schema`, `db/queries/patients.ts`, staff lookup page | `src/db/__tests__/fr-02-patient-admission.test.ts` | Partial: data + flags. Lookup page in P3 |
 | FR-03 | `lib/workflow/case-machine.ts`, `activity-machine.ts` (`instantiateActivities`) | `src/lib/workflow/__tests__/sc-a.test.ts`, `machines.test.ts`; e2e planned | Partial: engine. No UI/server action |
-| FR-04 | `lib/workflow/activity-machine.ts` | `sc-g.test.ts`, `sc-d.test.ts`, `machines.test.ts` | Partial: engine + N/A authority. No UI |
-| FR-05 | `lib/documents`, `lib/llm/draft.ts` | `sc-f`, `sc-d` | No |
-| FR-06 | nursing page, `lib/workflow/clearance.ts` | `sc-b.test.ts` | Partial: engine. Page in P4 |
-| FR-07 | `lib/billing`, `lib/workflow/money.ts`, `clearance.ts` | `sc-c.test.ts`, `sc-h.test.ts` | Partial: balance + clearance rules. Recording/verify UI in P4 |
-| FR-08 | `lib/workflow/eligibility.ts` + `policy.ts` | `machines.test.ts`, `sc-b/c/e/f.test.ts` | Partial: engine done. Display in P3 |
+| FR-04 | `lib/workflow/activity-machine.ts`, `server/assignment.ts` | `sc-g.test.ts`, `sc-d.test.ts`, `machines.test.ts`, `src/server/__tests__/fr-04-reassign.test.ts` | Partial: engine + N/A authority + reassignment action. No generic activity-update action, no UI |
+| FR-05 | `server/documents.ts` (manual drafts, versions, approve/reject); `lib/llm/draft.ts` planned | `src/server/__tests__/fr-05-documents.test.ts` | Partial: server done. UI in P4, AI in P5 |
+| FR-06 | `lib/nursing/checklist.ts`, `server/nursing.ts`, `lib/workflow/clearance.ts` | `sc-b.test.ts`, `src/server/__tests__/fr-06-nursing.test.ts` | Partial: engine + server. Page in P4 |
+| FR-07 | `server/billing.ts`, `lib/workflow/money.ts`, `clearance.ts` | `sc-c.test.ts`, `sc-h.test.ts`, `src/server/__tests__/fr-07-billing.test.ts` | Partial: engine + server (charges, payments, verify, adjustments, insurance, clearance). UI in P4 |
+| FR-08 | `lib/workflow/eligibility.ts` + `policy.ts`; `server/views.ts`; `app/(staff)/case/[id]`, `components/case/sign-off*` | `machines.test.ts`, `sc-b/c/e/f.test.ts`, `p3b-views.test.ts`, `p3b-ui-model.test.ts`, `p3b-render.test.ts` | Yes: case view with sign-off sheet on real data |
 | FR-09 | `app/(patient)` | `patient-view.spec.ts` | No |
-| FR-10 | `lib/notify` | `notify.test.ts` | No |
+| FR-10 | `lib/notify/rules.ts`, `server/notifications.ts` | `src/lib/notify/__tests__/fr-10-rules.test.ts` | Partial: derived from audit log (D-28). Bell UI pending |
 | FR-11 | checkout page, `confirmDischarge` | `sc-a`, `sc-b`, `sc-c` | Partial: engine (re-checks eligibility, no override). Page in P4 |
-| FR-12 | `db/audit.ts` + engine events | `fr-12-audit.test.ts`, `sc-g.test.ts` (engine events committed via `audited()`) | Partial: no server actions yet (P3) |
-| FR-13 | overview page | `overview.spec.ts` | No |
+| FR-12 | `db/audit.ts` + engine events + `server/run.ts` | `fr-12-audit.test.ts`, `sc-g.test.ts`, `sc-a-server.test.ts` | Partial: every server mutation audited. History tab (3.4) not built |
+| FR-13 | `server/view-model.ts` (`buildDashboard`), `server/views.ts`, `app/(staff)/page.tsx` | `p3b-views.test.ts`, `p3b-ui-model.test.ts` | Yes: role dashboard on real data |
 
 ## 3. Auth and permissions
-**Built:** `permissions.ts` (`decide/can/assertCan`, pure, Q-05 matrix; patients restricted to their own `patientId`; inactive and system users denied); `users.ts` (`changeRole`, `setActive`: admin-only, reason required, audited); `session.ts` (httpOnly cookie `cf_uid`, re-validated against the DB on every request; `signInAs`, `signInWithPatientLink`, `signOut`). **Planned:** role switcher in the header (P3), D-04. Every server action calls `can(user, action, resource)` before touching the engine; UI hiding is cosmetic only. Refusals return a typed error shown as plain text and are written to the audit log (WF-07 E8).
+**Built:** `permissions.ts` (`decide/can/assertCan`, pure, Q-05 matrix; patients restricted to their own `patientId`; inactive and system users denied); `users.ts` (`changeRole`, `setActive`: admin-only, reason required, audited); `session.ts` (httpOnly cookie `cf_uid`, re-validated against the DB on every request; `signInAs`, `signInWithPatientLink`, `signOut`). **Built (P3):** the staff layout calls `getCurrentUser()`. With no user, or a patient/system/inactive one, it shows only a "Who is signing in?" staff list (form → `signInAsAction`). Reads check identity before loading the case (D-32). Every server action calls `can(user, action, resource)` before touching the engine; UI hiding is cosmetic only. Refusals return a typed error shown as plain text and are written to the audit log (WF-07 E8).
 
 ## 4. Data flow of a state change
 **Engine (built, P2):** `src/lib/workflow` is pure: every operation takes a `CaseSnapshot` and returns `{ok, snapshot, events}` or `{ok:false, code, message, reasons?}`. After every change it runs `reconcileCaseStatus`, so `on_hold` / `ready_for_checkout` are set only by the engine, one table-checked step at a time, each with an audit event. Hospital rules (activity template, N/A authority, mandatory requirements) are data in `policy.ts`; `checkoutEligibility(case, policy?)` interprets them, plus two invariants no policy can remove: evaluable case status, and no blocked/rejected activity (D-23). Money amounts are validated, failing closed (D-24). Role authority stays in `can()`; the engine adds state rules and the Q-06 N/A authority. The engine imports DB modules for types only (enforced by `sc-e.test.ts`).
 Built piece: `audited(db, actorId, fn)` opens a transaction, loads the actor (role from the DB), runs `fn`, inserts its audit event(s), and commits. No event, unknown actor or inactive actor → rollback.
-UI → server action → `can()` → engine transition (pure) → DB transaction {entity update + audit row + notifications} → return real result. On any error the transaction rolls back and the UI shows failure (B-06).
+**Built (P3a, D-26):** UI → `src/server/actions.ts` (session user only, never a client id) → core function → `runCaseAction`: `can()` → `audited()` tx {`loadCase` → change → `drive()` mirror activities (D-29) → `reconcileCaseStatus` → `persistSnapshot` + audit rows} → returns `ActionResult` with fresh `eligibility`. Notifications are derived from committed audit rows (D-28). Reads use `runRead` (no tx, no audit). On any error the transaction rolls back and the UI shows the failure (B-06).
 
 ## 5. AI modes
 | `LLM_MODE` | Behaviour |

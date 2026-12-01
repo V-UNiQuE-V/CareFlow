@@ -1,11 +1,11 @@
 {
   "project_name": "CareFlow",
   "onboarded": true,
-  "stage": "building: P2 engine done + reviewed (91 tests), no screens",
-  "current_focus": "Q-24 CareFlow design system, then P3 core case UI",
-  "next_question": "Q-24: CareFlow design system for P3 (PRD gives only §12 usability rules)",
-  "open_questions": 25,
-  "assumptions": 25,
+  "stage": "building: P3 case view + dashboards on real data, P3a server actions done (166 tests); P4 next",
+  "current_focus": "P4 department screens (documents, nursing, billing) on the P3a actions, then checkout 4.4",
+  "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)?",
+  "open_questions": 31,
+  "assumptions": 31,
   "handoff_ready": false,
   "last_session": "2026-12-01",
   "last_updated": "2026-12-01"

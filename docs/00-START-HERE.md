@@ -18,16 +18,16 @@ last_updated: 2026-12-01
 | `04-DELIVERY/OPEN-QUESTIONS.md` · `DECISIONS.md` | Unknowns + defaults · proposed stack | Start of session · before reversing anything |
 | `04-DELIVERY/SCENARIOS.md` · `CURRENT-STATE.md` | Scenarios A–H + what-ifs · what's real | Testing · before a demo |
 | `02-PRODUCT/PRD-SOURCE.md` | Original PRD v1.1 (authority) | When the build view is unclear |
-| `03-SYSTEM/DESIGN-SYSTEM.md` | ⚠ Currently NiryatIQ's, not CareFlow's (Q-24) | Not until rewritten |
+| `03-SYSTEM/DESIGN-SYSTEM.md` | CareFlow UI direction, hard rules §1, tokens (NiryatIQ stack, D-30) | Before any UI change (§0–§1) |
 
 ## Current state
 | | |
 |---|---|
-| Stage | P2 workflow engine done + Opus-reviewed 1 Dec 2026 (91 tests). No screens yet |
-| Next | Q-24 design system → P3 core case UI |
-| Blocking questions | Q-01…Q-12 and rule defaults (assumed, need a skim); Q-24 design system before P3 |
-| Open questions / assumptions | 25 / 25 |
-| Live link | none |
+| Stage | P3: role dashboards + case view on real data; P3a server actions for documents, nursing, billing, reassignment, notifications (166 tests, 1 Dec 2026) |
+| Next | P4 department screens on the P3a actions, then checkout (4.4) |
+| Blocking questions | None blocking. Skim Q-32…Q-38 (P3 assumptions); Q-34 billing four-eyes worth asking the hospital |
+| Open questions / assumptions | 31 / 31 |
+| Live link | none (code: github.com/V-UNiQuE-V/CareFlow, `main`) |
 
 ## Hard rules
 1. AI drafts and summarizes; it never approves, clears, signs, confirms payment or discharges (PRD B-01…B-03).
