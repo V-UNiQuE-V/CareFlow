@@ -1,16 +1,18 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { DEPARTMENT_LABEL } from "../../lib/workflow";
+import { cn } from "@/lib/utils";
 import { ActivityStatusBadge, AiDraftLabel, CaseStatusBadge, OverdueBadge } from "../ui/badges";
 import { Icon } from "../ui/icons";
-import { when, span } from "./format";
+import { span, when } from "./format";
 import type { CaseRow, Dashboard, OverviewView, PatientRef, WorkItem } from "./mock/contract";
 
 /** Bed and ward, read the way a ward board is read: bed first. */
-export function BedTag({ patient }: { patient: PatientRef }) {
+export function BedTag({ patient, className }: { patient: PatientRef; className?: string }) {
   return (
-    <span className="tabular inline-flex min-w-16 flex-col self-start rounded-md border border-hairline bg-surface-2 px-2 py-1 leading-tight">
-      <span className="text-base font-semibold">{patient.bed}</span>
-      <span className="text-xs text-ink-muted">{patient.ward}</span>
+    <span className={cn("inline-flex min-w-14 flex-col self-start rounded-md border border-hairline bg-surface-2 px-2 py-1 leading-tight", className)}>
+      <span className="font-mono text-[13px] font-medium tabular">{patient.bed}</span>
+      <span className="text-[11px] text-muted-foreground">{patient.ward}</span>
     </span>
   );
 }
@@ -18,8 +20,8 @@ export function BedTag({ patient }: { patient: PatientRef }) {
 function Due({ item, asOf }: { item: WorkItem; asOf: string }) {
   const { overdue, dueAt } = item.activity;
   if (overdue && dueAt) return <OverdueBadge detail={`by ${span(dueAt, asOf)}`} />;
-  if (dueAt) return <span className="tabular text-sm text-ink-muted">Due {when(dueAt, asOf)}</span>;
-  return <span className="text-sm text-ink-muted">No due time</span>;
+  if (dueAt) return <span className="font-mono text-[12px] text-muted-foreground tabular">Due {when(dueAt, asOf)}</span>;
+  return <span className="text-[13px] text-muted-foreground">No due time</span>;
 }
 
 export function WorkQueue({ data }: { data: Dashboard }) {
@@ -27,32 +29,33 @@ export function WorkQueue({ data }: { data: Dashboard }) {
   const dept = DEPARTMENT_LABEL[viewer.department!];
   if (myWork.length === 0) {
     return (
-      <p className="rounded-[14px] border border-hairline bg-surface p-6 text-ink-muted">
+      <p className="rounded-md border border-hairline bg-surface p-5 text-[14px] text-muted-foreground">
         Nothing is waiting on {dept} right now. New tasks appear here as soon as a doctor requests a discharge.
       </p>
     );
   }
   return (
-    <ol className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-surface">
+    <ol className="divide-y divide-hairline overflow-hidden rounded-md border border-hairline bg-surface">
       {myWork.map((w) => (
         <li key={w.activity.id}>
           <Link
             href={`/case/${w.caseId}`}
-            className="row-link grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:px-5"
+            className="group grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] sm:items-center"
           >
             <BedTag patient={w.patient} />
             <span className="min-w-0">
-              <span className="block font-semibold">{w.activity.title}</span>
-              <span className="block text-sm text-ink-muted">
+              <span className="block text-[14px] font-medium">{w.activity.title}</span>
+              <span className="block text-[13px] text-muted-foreground">
                 {w.patient.name}. {w.activity.assignee ? `Assigned to ${w.activity.assignee}` : `In the ${dept} queue, nobody assigned`}
               </span>
-              {w.activity.statusReason ? <span className="mt-1 block text-sm">{w.activity.statusReason}</span> : null}
+              {w.activity.statusReason ? <span className="mt-1 block text-[13px]">{w.activity.statusReason}</span> : null}
             </span>
             <span className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:justify-end">
               {w.aiDraft ? <AiDraftLabel /> : null}
               <ActivityStatusBadge status={w.activity.status} />
               <Due item={w} asOf={asOf} />
             </span>
+            <ArrowUpRight className="hidden size-4 text-muted-foreground group-hover:text-foreground sm:block" aria-hidden="true" />
           </Link>
         </li>
       ))}
@@ -76,7 +79,7 @@ export const OVERVIEW_ORDER: OverviewView[] = ["active", "waiting", "overdue", "
 /** Counts that are also the filters (AC-13.1): the number sits on what it counts. */
 export function OverviewTabs({ data, current }: { data: Dashboard; current: OverviewView }) {
   return (
-    <nav aria-label="Filter discharges" className="-mx-1 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]">
+    <nav aria-label="Filter discharges" className="flex gap-1 overflow-x-auto border-b border-hairline [scrollbar-width:none]">
       {OVERVIEW_ORDER.map((v) => {
         const on = v === current;
         return (
@@ -85,12 +88,13 @@ export function OverviewTabs({ data, current }: { data: Dashboard; current: Over
             href={v === "active" ? "/" : `/?view=${v}`}
             scroll={false}
             aria-current={on ? "page" : undefined}
-            className={`flex shrink-0 items-baseline gap-2 rounded-[10px] border px-3 py-2 text-sm ${
-              on ? "border-ink bg-surface font-semibold" : "border-transparent text-ink-muted hover:bg-surface"
-            }`}
+            className={cn(
+              "-mb-px flex shrink-0 items-baseline gap-2 border-b-2 px-3 py-2.5 text-[14px] transition-colors",
+              on ? "border-foreground font-medium text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            )}
           >
             <span>{overviewLabel(v, data)}</span>
-            <span className="tabular font-semibold text-ink">{data.counts[v]}</span>
+            <span className="font-mono text-[12px] tabular">{data.counts[v]}</span>
           </Link>
         );
       })}
@@ -99,53 +103,53 @@ export function OverviewTabs({ data, current }: { data: Dashboard; current: Over
 }
 
 export function CaseTable({ rows, asOf }: { rows: CaseRow[]; asOf: string }) {
-  if (rows.length === 0) return <p className="px-1 py-6 text-ink-muted">No discharges in this view.</p>;
+  if (rows.length === 0) return <p className="px-1 py-6 text-[14px] text-muted-foreground">No discharges in this view.</p>;
   return (
-    <div className="overflow-hidden rounded-[14px] border border-hairline bg-surface">
-      <table className="w-full border-collapse text-left">
+    <div className="overflow-hidden rounded-md border border-hairline bg-surface">
+      <table className="w-full border-collapse text-left text-[14px]">
         <caption className="sr-only">Discharge cases</caption>
-        <thead className="hidden bg-surface-2 text-sm text-ink-muted md:table-header-group">
+        <thead className="hidden border-b border-hairline text-[13px] text-muted-foreground md:table-header-group">
           <tr>
-            <th scope="col" className="px-5 py-2 font-normal">Bed</th>
-            <th scope="col" className="px-3 py-2 font-normal">Patient and case</th>
-            <th scope="col" className="px-3 py-2 font-normal">Status</th>
-            <th scope="col" className="px-3 py-2 font-normal">Waiting on</th>
-            <th scope="col" className="px-5 py-2 text-right font-normal">Expected out</th>
+            <th scope="col" className="px-4 py-3 font-medium">Bed</th>
+            <th scope="col" className="px-4 py-3 font-medium">Patient</th>
+            <th scope="col" className="px-4 py-3 font-medium">Status</th>
+            <th scope="col" className="px-4 py-3 font-medium">Waiting on</th>
+            <th scope="col" className="px-4 py-3 font-medium">Expected out</th>
+            <th scope="col" className="px-4 py-3"><span className="sr-only">Open</span></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-hairline">
           {rows.map((r) => (
-            <tr key={r.case.id} className="row-link relative grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 py-4 md:table-row md:p-0">
-              <td className="md:px-5 md:py-3">
+            <tr key={r.case.id} className="group relative grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-muted/40 md:table-row md:p-0">
+              <td className="md:px-4 md:py-3">
                 <BedTag patient={r.patient} />
               </td>
-              <td className="md:px-3 md:py-3">
-                <Link href={`/case/${r.case.id}`} className="font-semibold after:absolute after:inset-0">
+              <td className="md:px-4 md:py-3">
+                <Link href={`/case/${r.case.id}`} className="whitespace-nowrap font-medium after:absolute after:inset-0 hover:underline">
                   {r.patient.name}
                 </Link>
-                <span className="tabular block text-sm text-ink-muted">{r.case.id}</span>
+                <span className="block whitespace-nowrap font-mono text-[12px] text-muted-foreground tabular">{r.case.id}</span>
               </td>
-              <td className="col-span-2 md:col-span-1 md:px-3 md:py-3">
-                <span className="flex flex-wrap gap-2">
+              <td className="col-span-2 md:col-span-1 md:px-4 md:py-3">
+                <span className="flex flex-wrap gap-1.5">
                   <CaseStatusBadge status={r.case.status} />
                   {r.overdueCount > 0 ? <OverdueBadge detail={`(${r.overdueCount})`} /> : null}
                 </span>
               </td>
-              <td className="col-span-2 text-sm md:col-span-1 md:px-3 md:py-3">
-                {r.case.status === "discharged" ? (
-                  <span className="text-ink-muted">Nobody</span>
-                ) : r.case.status === "requested" ? (
-                  <span className="text-ink-muted">Not started by any department</span>
-                ) : (
-                  <>
-                    <span className="text-ink-muted md:hidden">Waiting on </span>
-                    {r.waitingOn.map((d) => DEPARTMENT_LABEL[d]).join(", ") || "Nobody"}
-                  </>
-                )}
+              <td className="col-span-2 text-[13px] md:col-span-1 md:px-4 md:py-3">
+                <span className="text-muted-foreground md:hidden">Waiting on </span>
+                {r.case.status === "discharged"
+                  ? "Nobody"
+                  : r.case.status === "requested"
+                    ? "Not started by any department"
+                    : r.waitingOn.map((d) => DEPARTMENT_LABEL[d]).join(", ") || "Nobody"}
               </td>
-              <td className="tabular col-span-2 text-sm md:col-span-1 md:px-5 md:py-3 md:text-right">
-                <span className="text-ink-muted md:hidden">Expected out </span>
-                {r.expectedDischargeAt ? when(r.expectedDischargeAt, asOf) : "Not set"}
+              <td className="col-span-2 md:col-span-1 md:px-4 md:py-3">
+                <span className="text-[13px] text-muted-foreground md:hidden">Expected out </span>
+                <span className="font-mono text-[13px] tabular">{r.expectedDischargeAt ? when(r.expectedDischargeAt, asOf) : "Not set"}</span>
+              </td>
+              <td className="hidden px-4 py-3 text-right md:table-cell">
+                <ArrowUpRight className="ml-auto size-4 text-muted-foreground group-hover:text-foreground" aria-hidden="true" />
               </td>
             </tr>
           ))}
@@ -155,30 +159,32 @@ export function CaseTable({ rows, asOf }: { rows: CaseRow[]; asOf: string }) {
   );
 }
 
-/** AC-13.2: where delays sit, by owning department. */
+/** AC-13.2: where delays sit, by owning department. Compact strip beside the section heading. */
 export function DelayList({ data }: { data: Dashboard }) {
   const total = data.overdueByDepartment.reduce((s, d) => s + d.count, 0);
   return (
-    <section aria-labelledby="delays" className="rounded-[14px] border border-hairline bg-surface p-5">
-      <h2 id="delays" className="text-base">Where tasks are late</h2>
+    <section aria-labelledby="delays" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+      <h3 id="delays" className="font-medium">
+        Where tasks are late
+      </h3>
       {total === 0 ? (
-        <p className="mt-2 text-sm text-ink-muted">No task is past its due time.</p>
+        <span className="text-muted-foreground">No task is past its due time</span>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="flex flex-wrap gap-x-3 gap-y-1">
           {data.overdueByDepartment.map((d) => (
-            <li key={d.department} className="flex items-center justify-between gap-4 text-sm">
-              <span className="flex items-center gap-2">
-                <Icon name="clock-alert" size={16} className="text-blocked" />
-                {DEPARTMENT_LABEL[d.department]}
-              </span>
-              <span className="tabular">
-                {d.count} overdue {d.count === 1 ? "task" : "tasks"}
+            <li key={d.department} className="flex items-center gap-1.5">
+              <Icon name="clock-alert" size={14} className="text-risk" />
+              <span>
+                {DEPARTMENT_LABEL[d.department]}{" "}
+                <span className="font-mono text-[12px] tabular">
+                  {d.count} overdue {d.count === 1 ? "task" : "tasks"}
+                </span>
               </span>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-4 text-xs text-ink-muted">Due times are placeholders until the hospital sets its targets (Q-18).</p>
+      <span className="text-[12px] text-muted-foreground">(due times are placeholders, Q-18)</span>
     </section>
   );
 }

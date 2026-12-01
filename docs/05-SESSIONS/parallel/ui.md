@@ -24,7 +24,7 @@ BUILD-PLAN has no "P3b". It is read here as:
 
 **Not in scope:** 3.1 patient lookup / new request, 3.3 activity update UI, 3.4 history tab and 3.6 mutation failure states (no mutations are wired), and department screens (P4).
 
-## Design direction (CareFlow; replaces NiryatIQ §0 for this branch)
+## Design direction, first pass (SUPERSEDED by "Revision 2" below; kept for the record)
 | | |
 |---|---|
 | Subject | Getting one patient from "doctor says they can go" to "they have left", with every sign-off in place |
@@ -123,3 +123,41 @@ BUILD-PLAN has no "P3b". It is read here as:
 - **OPEN-QUESTIONS:**
   - (new) Should staff see overdue counts for other departments, or only their own? The dashboard currently shows every department's to every role (FR-13 says "authorized users").
   - (new) What does a requested case wait on? The UI says "Not started by any department". The engine attributes the not-evaluable reason to Administration.
+
+## Revision 2: NiryatIQ framework and look (owner request, 1 Dec)
+**Asked:** "https://niryatiq-six.vercel.app/ I want UI like this. Check the website he build i want the exact frontend framework. Once that is done push onto github."
+
+**Read from the source.** The framework comes from `../niryatiq/package.json` and `components.json`, not inferred from the live site. The live site (home and `/shipments`) was viewed for the look.
+
+**Stack now in CareFlow (same versions as NiryatIQ where it pins them):**
+- Next 16.4.6, React 19, Tailwind 4 + `tw-animate-css`
+- **shadcn `base-nova`** on **`@base-ui/react`** (`components.json` copied; aliases `@/components`, `@/lib/utils`)
+- `lucide-react`, `next-themes` (class-based light/dark toggle), `sonner` (toaster mounted), `motion`, `class-variance-authority`, `clsx` + `tailwind-merge`
+- Fonts: **Allo** (local variable font, SIL OFL; license copied to `src/fonts/Allo-OFL.txt`) for UI text, **Instrument Serif** for headlines, **IBM Plex Mono** for codes, times and money
+- Primitives copied from NiryatIQ: `src/components/ui/{button,badge,card,separator,tooltip}.tsx`. Not used by the screens yet; available for P3/P4 forms.
+- **Difference:** `src/lib/utils.ts` `cn` uses `clsx + tailwind-merge` (shadcn's standard). NiryatIQ re-exports from a package named `cn`.
+- Not taken: landing-only packages (cobe, dotted-map, number-flow, minisearch, unpdf, json-logic, zod) and NiryatIQ's logo mark.
+
+**Look (matches NiryatIQ's app pages):**
+- Zinc neutrals, near-black primary, hairline borders.
+- App shell (`src/components/ui/app-shell.tsx`), built like NiryatIQ's `AppShell`: collapsible 248 px sidebar, mobile drawer, sticky breadcrumb header ("CareFlow / Dashboard"), theme toggle, and a mono "Checked 11:00 IST" chip in place of "Rules as of".
+- Sidebar: Dashboard, then **Today's discharges** as bed + patient links (ward-board style), a "Prototype, synthetic patients" card, and the viewer switch at the bottom where NiryatIQ shows its user.
+- Pages: `max-w-[1100px]`, serif display h1 (44–52 px), hairline tables, mono for codes, times and money only.
+
+**Kept from P3b (product rules, not style):**
+- Status pills still pair an icon (now lucide) with words (B-07).
+- The sign-off sheet, the engine-only readiness and the AI-draft label are unchanged. The signer's name is set in Instrument Serif italic, stamp blue (NiryatIQ's `--stamp`).
+
+**Checks after the switch:**
+- `tsc` clean. Vitest **106/106**.
+- All routes 200 on the default dev server (Turbopack).
+- 375–390 px: no horizontal overflow.
+- Dark mode switched through the real toggle.
+- `impeccable detect` clean.
+- Contrast ≥ 4.69:1 for every text pair, both themes.
+- Screenshots in `docs/screens/p3b/` replaced.
+
+**Setup changes:**
+- `node_modules` in this worktree is now a real pnpm install (pnpm 9.15.9, per `packageManager`). The junction to the main checkout was removed with `rmdir`, which leaves the target untouched. Turbopack works again.
+- `package.json` and `pnpm-lock.yaml` changed. **At merge, expect a lockfile conflict with feat/api** if it also changed dependencies. Take both sets of deps and re-run `pnpm install` to regenerate.
+- DESIGN-SYSTEM.md: Q-24 is now answered by the owner ("like NiryatIQ"). Its §0–§2 text still describes NiryatIQ's older *paper + saffron* system, not the live zinc look. Rewrite it from this section at merge (BUILD-PLAN 3.0).

@@ -9,16 +9,18 @@ import { SignOffSheet } from "../../../../components/case/sign-off-sheet";
 import { CaseStatusBadge } from "../../../../components/ui/badges";
 import { Icon } from "../../../../components/ui/icons";
 
+export const metadata = { title: "Discharge case, CareFlow" };
+
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const r = await getCaseViewMock(decodeURIComponent(id));
 
   if (!r.ok) {
     return (
-      <div role="alert" className="max-w-[60ch] space-y-3">
+      <div role="alert" className="mx-auto w-full max-w-[1100px] space-y-3 px-4 py-8 md:px-8">
         <BackLink />
-        <h1 className="text-[28px] leading-[34px]">This case could not be opened</h1>
-        <p className="text-ink-muted">{r.message} Check the case ID, or pick the patient from today&rsquo;s discharges.</p>
+        <h1 className="font-display text-[40px] leading-[1] md:text-[48px]">This case could not be opened</h1>
+        <p className="text-muted-foreground">{r.message} Check the case ID, or pick the patient from today&rsquo;s discharges.</p>
       </div>
     );
   }
@@ -26,30 +28,31 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const v = r.data;
   const asOf = MOCK_NOW;
   const sheet = buildSignOff(v);
-  const facts: [string, string][] = [
-    ["Case", v.case.id],
-    ["MRN", v.patient.mrn],
-    ["Admission", v.patient.admissionNo],
-    ["Attending", v.patient.attendingDoctor],
-    ["Requested", `${v.requested.by}, ${when(v.requested.at, asOf)}`],
-    ["Expected out", v.expectedDischargeAt ? when(v.expectedDischargeAt, asOf) : "Not set"],
+  // Third field: true when the value is a code or time (mono), false for names.
+  const facts: [string, string, boolean][] = [
+    ["Case", v.case.id, true],
+    ["MRN", v.patient.mrn, true],
+    ["Admission", v.patient.admissionNo, true],
+    ["Attending", v.patient.attendingDoctor, false],
+    ["Requested", `${v.requested.by}, ${when(v.requested.at, asOf)}`, false],
+    ["Expected out", v.expectedDischargeAt ? when(v.expectedDischargeAt, asOf) : "Not set", true],
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto w-full max-w-[1100px] space-y-8 px-4 py-8 md:px-8">
       <div className="space-y-4">
         <BackLink />
         <div className="flex flex-wrap items-center gap-4">
           <BedTag patient={v.patient} />
-          <h1 className="text-[28px] leading-[34px]">{v.patient.name}</h1>
+          <h1 className="font-display text-[40px] leading-[1] md:text-[48px]">{v.patient.name}</h1>
           <CaseStatusBadge status={v.case.status} />
         </div>
         {v.case.statusReason ? <p className="text-sm">{v.case.statusReason}</p> : null}
-        <dl className="tabular grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3 lg:grid-cols-6">
-          {facts.map(([k, val]) => (
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-md border border-hairline bg-surface p-4 text-[13px] sm:grid-cols-3 lg:grid-cols-6">
+          {facts.map(([k, val, code]) => (
             <div key={k}>
-              <dt className="text-ink-muted">{k}</dt>
-              <dd>{val}</dd>
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className={code ? "mt-0.5 font-mono text-[13px] tabular" : "mt-0.5 text-[14px]"}>{val}</dd>
             </div>
           ))}
         </dl>
@@ -58,7 +61,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <div className="grid gap-8 lg:grid-cols-12">
         {/* The sheet answers the primary question, so it comes first on narrow screens. */}
         <div className="min-w-0 lg:order-2 lg:col-span-5">
-          <div className="lg:sticky lg:top-6">
+          <div className="lg:sticky lg:top-20">
             <SignOffSheet sheet={sheet} asOf={asOf} discharged={v.discharged} />
           </div>
         </div>
@@ -74,7 +77,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
 
 function BackLink() {
   return (
-    <Link href="/" className="inline-flex items-center gap-1 text-sm text-ink-muted hover:text-ink">
+    <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-ink">
       <Icon name="chevron-left" size={16} />
       All discharges
     </Link>

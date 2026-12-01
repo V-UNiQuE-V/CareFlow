@@ -8,10 +8,10 @@ import type { ActivityView, CaseView, DocumentVersionView } from "./mock/contrac
 export function ActivityLanes({ view, asOf }: { view: CaseView; asOf: string }) {
   return (
     <section aria-labelledby="activities" className="space-y-4">
-      <h2 id="activities" className="text-xl">
+      <h2 id="activities" className="font-display text-[28px] leading-[1.1]">
         Tasks by department
       </h2>
-      <div className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-surface">
+      <div className="divide-y divide-hairline overflow-hidden rounded-md border border-hairline bg-surface">
         {DEPARTMENTS_IN_ORDER.map((dept) => {
           const acts = view.activities.filter((a) => a.ownerDepartment === dept);
           if (acts.length === 0) return null;
@@ -20,7 +20,7 @@ export function ActivityLanes({ view, asOf }: { view: CaseView; asOf: string }) 
             <div key={dept} className="px-5 py-4">
               <h3 className="flex items-baseline justify-between text-base">
                 <span>{DEPARTMENT_LABEL[dept]}</span>
-                <span className="tabular text-sm font-normal text-ink-muted">
+                <span className="font-mono text-[12px] tabular font-normal text-muted-foreground">
                   {open === 0 ? "All done" : `${acts.length - open} of ${acts.length} done`}
                 </span>
               </h3>
@@ -42,15 +42,15 @@ function ActivityRow({ a, asOf }: { a: ActivityView; asOf: string }) {
     <li className="grid gap-x-4 gap-y-1 py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
       <div className="min-w-0">
         <p>{a.title}</p>
-        <p className="text-sm text-ink-muted">
+        <p className="text-sm text-muted-foreground">
           {a.completed ? (
             <>
-              Completed by {a.completed.by} at <span className="tabular">{when(a.completed.at, asOf)}</span>
+              Completed by {a.completed.by} at <span className="font-mono text-[0.92em] tabular">{when(a.completed.at, asOf)}</span>
             </>
           ) : a.assignee ? (
             <>
               {a.assignee}
-              {a.dueAt && !a.overdue ? <span className="tabular">, due {when(a.dueAt, asOf)}</span> : null}
+              {a.dueAt && !a.overdue ? <span className="font-mono text-[0.92em] tabular">, due {when(a.dueAt, asOf)}</span> : null}
             </>
           ) : (
             `${DEPARTMENT_LABEL[a.ownerDepartment]} queue, nobody assigned`
@@ -58,7 +58,7 @@ function ActivityRow({ a, asOf }: { a: ActivityView; asOf: string }) {
         </p>
         {a.statusReason ? (
           <p className="mt-1 text-sm">
-            <span className="text-ink-muted">Reason: </span>
+            <span className="text-muted-foreground">Reason: </span>
             {a.statusReason}
           </p>
         ) : null}
@@ -82,39 +82,39 @@ const VERSION_STATUS: Record<DocumentVersionView["status"], string> = {
 export function DocumentsPanel({ view, asOf }: { view: CaseView; asOf: string }) {
   return (
     <section aria-labelledby="documents" className="space-y-4">
-      <h2 id="documents" className="text-xl">
+      <h2 id="documents" className="font-display text-[28px] leading-[1.1]">
         Documents
       </h2>
-      <ul className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-surface">
+      <ul className="divide-y divide-hairline overflow-hidden rounded-md border border-hairline bg-surface">
         {view.documents.map((d) => {
           const v = d.versions[0];
           return (
             <li key={d.kind} className="space-y-2 px-5 py-4">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h3 className="text-base">{d.title}</h3>
-                {v ? <span className="tabular text-sm text-ink-muted">Version {v.versionNo}</span> : null}
+                {v ? <span className="font-mono text-[12px] tabular text-muted-foreground">Version {v.versionNo}</span> : null}
               </div>
               {!v ? (
-                <p className="text-sm text-ink-muted">Not written yet. A doctor writes it by hand or starts from a draft.</p>
+                <p className="text-sm text-muted-foreground">Not written yet. A doctor writes it by hand or starts from a draft.</p>
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
                     {v.source === "ai" ? <AiDraftLabel approved={v.status === "approved"} /> : null}
                     <span className="text-sm">{VERSION_STATUS[v.status]}</span>
                   </div>
-                  <p className="text-sm text-ink-muted">
+                  <p className="text-sm text-muted-foreground">
                     {v.source === "ai" ? "Drafted automatically" : `Written by ${v.author}`} at{" "}
-                    <span className="tabular">{when(v.createdAt, asOf)}</span>
+                    <span className="font-mono text-[0.92em] tabular">{when(v.createdAt, asOf)}</span>
                     {v.decided ? (
                       <>
                         {v.status === "approved" ? "; approved by " : "; decided by "}
-                        <span className="signature">{v.decided.by}</span> at <span className="tabular">{when(v.decided.at, asOf)}</span>
+                        <span className="signature">{v.decided.by}</span> at <span className="font-mono text-[0.92em] tabular">{when(v.decided.at, asOf)}</span>
                       </>
                     ) : null}
                   </p>
                   {v.missingFields.length > 0 ? (
-                    <div className="rounded-[10px] bg-[var(--attention-soft)] px-3 py-2 text-sm">
-                      <p className="font-semibold text-attention">The draft could not fill in:</p>
+                    <div className="rounded-md bg-warn-soft px-3 py-2 text-sm">
+                      <p className="font-semibold text-warn">The draft could not fill in:</p>
                       <ul className="mt-1 list-disc pl-5">
                         {v.missingFields.map((f) => (
                           <li key={f}>{f}</li>
@@ -142,24 +142,24 @@ export function MoneyPanel({ view }: { view: CaseView }) {
   ];
   return (
     <section aria-labelledby="money" className="space-y-4">
-      <h2 id="money" className="text-xl">
+      <h2 id="money" className="font-display text-[28px] leading-[1.1]">
         Bill
       </h2>
-      <div className="rounded-[14px] border border-hairline bg-surface px-5 py-4">
-        <dl className="tabular divide-y divide-hairline">
+      <div className="rounded-md border border-hairline bg-surface px-5 py-4">
+        <dl className="divide-y divide-hairline">
           {rows.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-2 text-sm">
-              <dt className="text-ink-muted">{k}</dt>
-              <dd>{v}</dd>
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd className="font-mono text-[13px] tabular">{v}</dd>
             </div>
           ))}
           <div className="flex justify-between gap-4 py-2">
             <dt className="font-semibold">Still to pay</dt>
-            <dd className="font-semibold">{formatInr(Math.max(0, m.outstandingMinor))}</dd>
+            <dd className="font-mono font-semibold tabular">{formatInr(Math.max(0, m.outstandingMinor))}</dd>
           </div>
         </dl>
         {m.unverifiedMinor > 0 ? (
-          <p className="mt-2 rounded-[10px] bg-[var(--attention-soft)] px-3 py-2 text-sm">
+          <p className="mt-2 rounded-md bg-warn-soft px-3 py-2 text-sm">
             {formatInr(m.unverifiedMinor)} recorded but not verified yet. It does not count until billing verifies it.
           </p>
         ) : null}

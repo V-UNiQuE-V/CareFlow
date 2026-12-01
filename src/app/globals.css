@@ -1,55 +1,80 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /*
- * CareFlow tokens (P3b). Direction: docs/05-SESSIONS/parallel/ui.md (replaces the NiryatIQ placeholder, Q-24).
- * Ward-wall sage background, bed-linen surfaces, ballpoint-blue accent used only for signatures,
- * the one primary action and the focus ring. Status colour is never the only signal (PRD §12, B-07).
+ * CareFlow on the NiryatIQ framework (owner request, 1 Dec): shadcn base-nova on @base-ui/react, zinc neutrals,
+ * near-black primary, Allo body, Instrument Serif headlines, IBM Plex Mono for codes and times.
+ * Status colour is never the only signal: every status also has an icon and words (PRD §12, B-07).
  */
 :root {
-  --bg: #ecf0ee;
+  --bg: #fafafa;
   --surface: #ffffff;
-  --surface-2: #e2e8e5;
-  --ink: #14262b;
-  --ink-muted: #4e6066;
-  --hairline: rgb(20 38 43 / 0.1);
-  --hairline-strong: rgb(20 38 43 / 0.22);
-  --accent: #1e52a3;
-  --accent-ink: #ffffff;
-  --accent-soft: rgb(30 82 163 / 0.08);
-  --done: #1a7045;
-  --attention: #8f530a;
-  --blocked: #b3261e;
-  --neutral: #4e6066;
-  --done-soft: rgb(26 112 69 / 0.09);
-  --attention-soft: rgb(143 83 10 / 0.1);
-  --blocked-soft: rgb(179 38 30 / 0.08);
-  --neutral-soft: rgb(20 38 43 / 0.06);
+  --surface-2: #f4f4f5;
+  --ink: #09090b;
+  --ink-muted: #5f6068;
+  --hairline: rgb(9 9 11 / 0.07);
+  --hairline-strong: rgb(9 9 11 / 0.13);
+  --brand: #09090b;
+  --brand-hover: #27272a;
+  --brand-ink: #ffffff;
+  --brand-soft: rgb(9 9 11 / 0.05);
+  --good: #0f7b4b;
+  --good-soft: rgb(15 123 75 / 0.09);
+  --warn: #92560a;
+  --warn-soft: rgb(180 110 20 / 0.1);
+  --risk: #c2261b;
+  --risk-soft: rgb(194 38 27 / 0.07);
+  --stamp: #1f47b8;
+  --stamp-soft: rgb(31 71 184 / 0.07);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* shadcn contract */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--risk);
+  --border: var(--hairline-strong);
+  --input: var(--hairline-strong);
+  --ring: var(--ink);
+  --radius: 0.625rem;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1a1d;
-    --surface: #152327;
-    --surface-2: #1c2d32;
-    --ink: #e6eeec;
-    --ink-muted: #9fb1b5;
-    --hairline: rgb(230 238 236 / 0.1);
-    --hairline-strong: rgb(230 238 236 / 0.24);
-    --accent: #8db3f0;
-    --accent-ink: #0f1a1d;
-    --accent-soft: rgb(141 179 240 / 0.1);
-    --done: #5cc493;
-    --attention: #e3a64f;
-    --blocked: #f08277;
-    --neutral: #9fb1b5;
-    --done-soft: rgb(92 196 147 / 0.1);
-    --attention-soft: rgb(227 166 79 / 0.11);
-    --blocked-soft: rgb(240 130 119 / 0.1);
-    --neutral-soft: rgb(230 238 236 / 0.06);
-    color-scheme: dark;
-  }
+.dark {
+  --bg: #0b0b0c;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --ink: #ededef;
+  --ink-muted: #a1a1aa;
+  --hairline: rgb(237 237 239 / 0.08);
+  --hairline-strong: rgb(237 237 239 / 0.14);
+  --brand: #ededef;
+  --brand-hover: #ffffff;
+  --brand-ink: #0b0b0c;
+  --brand-soft: rgb(237 237 239 / 0.06);
+  --good: #3fd08f;
+  --good-soft: rgb(63 208 143 / 0.12);
+  --warn: #f0b44a;
+  --warn-soft: rgb(240 180 74 / 0.12);
+  --risk: #f4766a;
+  --risk-soft: rgb(244 118 106 / 0.12);
+  --stamp: #9bb2f4;
+  --stamp-soft: rgb(155 178 244 / 0.1);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -57,126 +82,145 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
+  --color-muted-ink: var(--ink-muted);
   --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-brand: var(--brand);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-stamp: var(--stamp);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-done: var(--done);
-  --color-attention: var(--attention);
-  --color-blocked: var(--blocked);
-  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
-  --ease-care: var(--ease);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --ease-out-soft: var(--ease);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
   html {
     background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
-  body {
-    min-height: 100dvh;
-    accent-color: var(--accent);
-  }
-  ::selection {
-    background: rgb(30 82 163 / 0.18);
-    color: var(--ink);
-  }
-  a {
-    text-underline-offset: 3px;
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
   }
   h1,
   h2,
   h3 {
-    font-weight: 500;
-    letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 4px;
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-variation-settings: "ROND" 12;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    accent-color: var(--brand);
   }
-  .tabular {
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-@layer components {
-  /* Status badge: icon + text, tone is the third signal, never the only one (B-07). */
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 8px 2px 6px;
-    border-radius: 6px;
-    font-size: 14px;
-    line-height: 20px;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--tone);
-    background: var(--tone-soft);
-  }
-  .tone-done { --tone: var(--done); --tone-soft: var(--done-soft); }
-  .tone-attention { --tone: var(--attention); --tone-soft: var(--attention-soft); }
-  .tone-blocked { --tone: var(--blocked); --tone-soft: var(--blocked-soft); }
-  .tone-neutral { --tone: var(--neutral); --tone-soft: var(--neutral-soft); }
-  .tone-accent { --tone: var(--accent); --tone-soft: var(--accent-soft); }
-
-  /* The sign-off sheet: the one "paper" element (rule 3 allows one soft shadow). */
-  .sheet {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    border-radius: 14px;
-    box-shadow: 0 1px 0 var(--hairline);
-  }
-  .sign-line {
-    border-bottom: 1px dashed var(--hairline-strong);
-  }
-  .signature {
-    color: var(--accent);
-    font-style: italic;
-  }
-
-  .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 20px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-weight: 600;
-    transition: transform 150ms var(--ease), opacity 150ms var(--ease);
-  }
-  .btn-primary:active {
-    transform: scale(0.98);
-  }
-  .btn-primary[aria-disabled="true"] {
-    background: var(--surface-2);
-    color: var(--ink-muted);
-    cursor: not-allowed;
-  }
-
-  .row-link {
-    transition: background-color 150ms var(--ease);
-  }
-  .row-link:hover {
-    background: var(--neutral-soft);
+  ::selection {
+    background: var(--stamp-soft);
+    color: var(--ink);
   }
 }
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial serif for page and section headlines. */
+.font-display,
+h1.display,
+h2.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+
+/* Status pill: icon + words; tone is the third, redundant signal (B-07). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--tone);
+  background: var(--tone-soft);
+}
+.tone-done { --tone: var(--good); --tone-soft: var(--good-soft); }
+.tone-attention { --tone: var(--warn); --tone-soft: var(--warn-soft); }
+.tone-blocked { --tone: var(--risk); --tone-soft: var(--risk-soft); }
+.tone-neutral { --tone: var(--ink-muted); --tone-soft: var(--brand-soft); }
+.tone-accent { --tone: var(--stamp); --tone-soft: var(--stamp-soft); }
+
+/* Sign-off sheet: the one paper document on the desk (like NiryatIQ's readiness pack). */
+.sign-line {
+  border-bottom: 1px dashed var(--hairline-strong);
+}
+.signature {
+  color: var(--stamp);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08em;
+}
+
+/* Mobile app drawer slides in from the left. */
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.drawer-in { animation: drawer-in 0.26s var(--ease); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.2s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition: none !important;
-    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
