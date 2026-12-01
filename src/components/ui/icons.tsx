@@ -3,7 +3,16 @@
  * the text next to them always carries the meaning.
  */
 import {
+  BadgeCheck,
   Bot,
+  Check,
+  ClipboardList,
+  FileText,
+  Hourglass,
+  Lock,
+  Receipt,
+  RotateCcw,
+  Stethoscope,
   ChevronLeft,
   CircleCheck,
   CircleDashed,
@@ -37,6 +46,15 @@ const ICONS = {
   "clock-alert": ClockExclamationPoint,
   bot: Bot,
   "chevron-left": ChevronLeft,
+  "badge-check": BadgeCheck,
+  check: Check,
+  "clipboard-list": ClipboardList,
+  "file-text": FileText,
+  hourglass: Hourglass,
+  lock: Lock,
+  receipt: Receipt,
+  "rotate-ccw": RotateCcw,
+  stethoscope: Stethoscope,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

@@ -1,11 +1,11 @@
 {
   "project_name": "CareFlow",
   "onboarded": true,
-  "stage": "building: P3 case view + dashboards on real data, P3a server actions done (166 tests); P4 next",
-  "current_focus": "P4 department screens (documents, nursing, billing) on the P3a actions, then checkout 4.4",
+  "stage": "building: P4 done (department screens + checkout, 185 unit tests, e2e 4/4); P3 leftovers + P5 next",
+  "current_focus": "P3 leftovers (3.1 lookup/new request, 3.3 activity update + reassignment UI, 3.4 history tab), then P5",
   "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)?",
-  "open_questions": 31,
-  "assumptions": 31,
+  "open_questions": 32,
+  "assumptions": 32,
   "handoff_ready": false,
   "last_session": "2026-12-01",
   "last_updated": "2026-12-01"

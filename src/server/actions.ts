@@ -10,6 +10,7 @@ import { getCurrentUser, signInAs } from "../lib/auth/session";
 import type { ActionResult } from "./result";
 import * as assignment from "./assignment";
 import * as billing from "./billing";
+import * as checkout from "./checkout";
 import * as docs from "./documents";
 import * as notifications from "./notifications";
 import * as nursing from "./nursing";
@@ -80,6 +81,17 @@ export async function getBillingAction(caseId: string) {
   return asUser(billing.getBilling, caseId);
 }
 
+// ── Clinical decision (FR-03) + checkout (FR-11, BUILD-PLAN 4.4) ──
+export async function recordClinicalDecisionAction(input: { caseId: string }) {
+  return asUser(checkout.recordClinicalDecision, input);
+}
+export async function confirmCheckoutAction(input: { caseId: string }) {
+  return asUser(checkout.confirmCheckout, input);
+}
+export async function reopenCaseAction(input: { caseId: string; reason: string }) {
+  return asUser(checkout.reopenDischargedCase, input);
+}
+
 // ── Reassignment (FR-04) ──
 export async function assignActivityAction(input: assignment.AssignInput) {
   return asUser(assignment.assignActivity, input);
@@ -96,6 +108,9 @@ export async function markNotificationsReadAction(keys: string[]) {
 // ── Staff reads (P3b: FR-08 case view, FR-13 dashboard) ──
 export async function getCaseViewAction(caseId: string) {
   return asUser((db, actorId, id: string) => views.getCaseView(db, actorId, id), caseId);
+}
+export async function getStaffNamesAction() {
+  return asUser((db, actorId) => views.getStaffNames(db, actorId), undefined);
 }
 export async function getDashboardAction() {
   return asUser((db, actorId) => views.getDashboard(db, actorId), undefined);

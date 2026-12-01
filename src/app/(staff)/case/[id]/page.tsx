@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActivityLanes, DocumentsPanel, MoneyPanel } from "../../../../components/case/case-detail";
+import { CaseNav } from "../../../../components/case/case-subpage";
 import { BedTag } from "../../../../components/case/dashboard";
 import { when } from "../../../../components/case/format";
 import { buildSignOff } from "../../../../components/case/sign-off";
@@ -57,6 +58,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             </div>
           ))}
         </dl>
+        <CaseNav caseId={v.case.id} current="overview" />
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12">

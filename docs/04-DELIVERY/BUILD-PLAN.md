@@ -68,16 +68,16 @@ flowchart LR
 - [ ] 3.3 Activity update + reassignment with reasons. **Reassignment server done** (`assignActivityAction`, `fr-04-reassign.test.ts`). Generic activity update action and both UIs still to build
 - [ ] 3.4 Case history tab (FR-12)
 - [x] 3.5 Operational overview: active, awaiting action, overdue, ready, completed (FR-13). Role dashboard on `getDashboardAction`. Tests: `p3b-views`, `p3b-ui-model`
-- [ ] 3.6 Failure states: every mutation shows real success/failure, keeps input (B-06)
+- [ ] 3.6 Failure states: every mutation shows real success/failure, keeps input (B-06). **Done for every P4 form** (`useCaseAction`, D-33); reassignment and activity-update UIs (3.3) still to build
 
 ## P4 Department modules + checkout
 **Paths owned:** `src/app/(staff)/case/[id]/documents/**`, `src/app/(staff)/case/[id]/nursing/**`, `src/app/(staff)/case/[id]/billing/**`, `src/app/(staff)/case/[id]/checkout/**`, `src/lib/billing/**`, `src/lib/documents/**`
 **FRs:** FR-05, FR-06, FR-07, FR-11 · **Scenarios:** A, B, C, D, F (manual path), H
-- [ ] 4.1 Doctor documents: manual write, versioning, approve/reject (doctor only). **Server done** (P3a, `fr-05-documents.test.ts`). UI pending
-- [ ] 4.2 Nursing checklist (Q-16) + nursing clearance. **Server done** (P3a, `fr-06-nursing.test.ts`). UI pending
-- [ ] 4.3 Billing: charges, payments (unverified → verified), adjustments (Q-21), insurance status, financial clearance. **Server done** (P3a, `fr-07-billing.test.ts`). UI pending
-- [ ] 4.4 Checkout: blocked list or confirm (admin only, Q-09); lock; reopen with reason (Q-12). Engine has `confirmDischarge`/`reopenCase`; server action not built yet
-- [ ] 4.5 e2e: Sc-A, Sc-B, Sc-C, Sc-D, Sc-H
+- [x] 4.1 Doctor documents: manual write, versioning, approve/reject (doctor only). `/case/[id]/documents`, plus the clinical decision (D-35). Tests: `fr-05-documents`, `fr-11-checkout` (FR-03), `e2e/discharge.spec.ts`
+- [x] 4.2 Nursing checklist (Q-16) + nursing clearance. `/case/[id]/nursing`. Tests: `fr-06-nursing`, e2e Sc-B
+- [x] 4.3 Billing: charges, payments (unverified → verified), adjustments (Q-21), insurance status, financial clearance. `/case/[id]/billing`. Q-34 kept `[ASSUMED]`. Tests: `fr-07-billing`, `fr-07-amount`, e2e Sc-C, Sc-H
+- [x] 4.4 Checkout: blocked list or confirm (admin only, Q-09); lock; reopen with reason (Q-12). `server/checkout.ts` (D-34), `/case/[id]/checkout`. Tests: `fr-11-checkout`, e2e Sc-A
+- [x] 4.5 e2e: Sc-A, Sc-B, Sc-C, Sc-D, Sc-H. `e2e/discharge.spec.ts`, `npm run e2e` (D-36). 4/4 pass
 
 ## P5 AI assist, notifications, patient view
 **Paths owned:** `src/lib/llm/**`, `fixtures/llm/**`, `src/lib/notify/**`, `src/app/(patient)/**`, `src/components/assist/**`
@@ -100,6 +100,6 @@ flowchart LR
 - [ ] 6.5 Run `handoff` skill; HANDOFF.md filled
 
 ## Next 3
-1. P4: department screens (documents, nursing, billing) on the existing P3a actions, then the checkout action and screen (4.4).
-2. P3 leftovers: 3.1 lookup / new request, 3.3 activity update UI, 3.4 history tab, 3.6 failure states (these come naturally with the P4 forms).
-3. Owner skims Q-32…Q-38 (P3 assumptions).
+1. P3 leftovers: 3.1 lookup / new request, 3.3 activity update + reassignment UI, 3.4 history tab (finishes 3.6).
+2. P5: AI drafting assist, notifications bell, patient view.
+3. Owner answers Q-34 (four-eyes payment verify) and skims Q-32…Q-39.

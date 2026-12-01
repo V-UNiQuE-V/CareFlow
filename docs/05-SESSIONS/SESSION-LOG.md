@@ -4,6 +4,18 @@ last_updated: 2026-12-01
 ---
 # Session log
 
+## 2026-12-01 (P4: department screens + checkout)
+- **Asked:** "Phase P4 only… Build the UIs for 4.1 doctor documents… 4.2 nursing checklist + clearance, 4.3 billing… Then 4.4: checkout server action (admin only)… Then 4.5 Playwright e2e for Sc-A, B, C, D, H… Q-34… keep the current default, mark [ASSUMED]."
+- **Did:**
+  - Four screens under `/case/[id]/` with shared `action-ui`, `case-subpage` and `clearance-block`.
+  - `server/checkout.ts`: confirm, reopen and the clinical decision (D-34, D-35).
+  - A staff-names read, and an INR amount parser (`lib/billing/amount.ts`).
+  - Playwright config and `e2e/discharge.spec.ts` (D-36).
+- **Tests:** 185 unit pass (+19: `fr-11-checkout`, `fr-07-amount`), `tsc` clean, e2e 4/4 pass. Screenshots in `docs/screens/p4/`.
+- **Decisions / assumptions:** D-33…D-36. Q-34 kept as `[ASSUMED]`. New Q-39 (reopen → admission active).
+- **Real vs mocked:** all P4 forms are real server actions. Sc-D e2e proves the UI hides refused actions; vitest proves the server refuses them.
+- **Next:** P3 leftovers (3.1, 3.3, 3.4), then P5. Owner: revert or commit Next's `AGENTS.md`/`tsconfig.json` edits; commit P4.
+
 ## 2026-12-01 (P3a + P3b: parallel API/UI sessions, merged)
 - **Asked:**
   - Two parallel sessions: "Phase P3a only…" (server) and "Phase P3b only… Role dashboards, case detail with 'why not ready'… Mock the API from the contract".

@@ -84,6 +84,7 @@ export async function loadCaseView(q: Queryable, caseId: string, now: string, na
       title: a.title,
       ownerDepartment: a.ownerDepartment,
       assignee: a.assigneeId ? (names.get(a.assigneeId) ?? a.assigneeId) : null,
+      assigneeId: a.assigneeId,
       status: a.status,
       statusReason: a.statusReason,
       dueAt: a.dueAt,
@@ -146,5 +147,13 @@ export function getDashboard(db: Db, actorId: string, now = new Date().toISOStri
     const ids = await db.select({ id: dischargeCases.id }).from(dischargeCases).orderBy(asc(dischargeCases.requestedAt));
     const views = await Promise.all(ids.map((c) => loadCaseView(db, c.id, now, names)));
     return buildDashboard(views, viewer, now);
+  });
+}
+
+/** Staff id → display name, for "recorded by" / "verified by" columns on the P4 screens. Staff only. */
+export function getStaffNames(db: Db, actorId: string): Promise<ActionResult<Record<string, string>>> {
+  return runRead(db, actorId, "case.read", undefined, async (actor) => {
+    if (actor.role === "patient") failure("forbidden", "Staff names are staff-only.");
+    return Object.fromEntries(await nameMap(db));
   });
 }

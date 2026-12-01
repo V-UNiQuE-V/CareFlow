@@ -6,6 +6,14 @@ last_updated: 2026-12-01
 
 User-visible changes only. Newest first.
 
+## 2026-12-01 (P4: department screens and checkout)
+- **Case sections:** every case now has tabs: Overview, Documents, Nursing, Billing, Checkout.
+- **Documents (doctors):** record the clinical discharge decision. Write the discharge summary and patient instructions by hand. Every save is a new version. Approve a version to make it official, or reject it with a reason. Other roles can read but not change.
+- **Nursing (nurses):** mark each checklist item done, not applicable or cannot complete (with a reason). Correct an item with a reason. Submit nursing clearance once nothing is open, or revoke it with a reason.
+- **Billing (billing staff):** record charges, adjustments (with a reason) and payments. Verify or reject each payment; only verified money counts. Set insurance claim status (never counted as payment). Mark the final bill prepared. Grant financial clearance once verified payments settle the bill. Amounts accept "12,000", "₹ 3,450" or "1,20,000.50".
+- **Checkout (discharge desk):** shows what still blocks discharge and which department each item waits on. When everything is signed off, the desk confirms discharge in two steps. The case then locks. An administrator can reopen it with a reason.
+- Every form says plainly whether it saved. If it didn't, it shows why and keeps what you typed.
+
 ## 2026-12-01 (P3: first screens)
 - **Sign-in:** staff pick who they are on a "Who is signing in?" screen. Nothing about any patient shows until someone signs in, and patient logins cannot open staff pages.
 - **Dashboard per department** (Clinical work, Nursing work, Billing work, Discharge desk):

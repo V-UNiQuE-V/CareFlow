@@ -1,8 +1,10 @@
 import type { ActivityStatus, CaseStatus } from "../../lib/workflow";
 import { Icon } from "./icons";
-import { ACTIVITY_STATUS, CASE_STATUS, OVERDUE, type StatusMeta } from "./status";
+import { ACTIVITY_STATUS, CASE_STATUS, ITEM_STATUS, OVERDUE, PAYMENT_STATUS, type StatusMeta } from "./status";
+import type { ItemStatus } from "../../lib/nursing/checklist";
+import type { PaymentStatus } from "../../lib/workflow";
 
-function StatusPill({ meta, detail }: { meta: StatusMeta; detail?: string }) {
+export function StatusPill({ meta, detail }: { meta: StatusMeta; detail?: string }) {
   return (
     <span className={`status tone-${meta.tone}`}>
       <Icon name={meta.icon} size={14} />
@@ -16,6 +18,8 @@ function StatusPill({ meta, detail }: { meta: StatusMeta; detail?: string }) {
 
 export const ActivityStatusBadge = ({ status }: { status: ActivityStatus }) => <StatusPill meta={ACTIVITY_STATUS[status]} />;
 export const CaseStatusBadge = ({ status }: { status: CaseStatus }) => <StatusPill meta={CASE_STATUS[status]} />;
+export const ItemStatusBadge = ({ status }: { status: ItemStatus }) => <StatusPill meta={ITEM_STATUS[status]} />;
+export const PaymentStatusBadge = ({ status }: { status: PaymentStatus }) => <StatusPill meta={PAYMENT_STATUS[status]} />;
 export const OverdueBadge = ({ detail }: { detail?: string }) => <StatusPill meta={OVERDUE} detail={detail} />;
 
 /**

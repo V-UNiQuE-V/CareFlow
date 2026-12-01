@@ -52,6 +52,14 @@ last_updated: 2026-12-01
 | D-31 | 1 Dec | **"Why not ready" is a sign-off sheet** grouped by policy requirement. Grouping is display only: a line is unmet ⇔ the engine gave a reason. Signers are shown only from real record stamps | Answers the primary job at a glance; keeps readiness in the engine (AC-08.3, AC-08.4) | Flat reason list | ACCEPTED |
 | D-32 | 1 Dec | **Staff reads `getCaseView` / `getDashboard` live in `src/server/views.ts`**, added by the UI session (feat/api had none). They are staff only, deny by default, and check identity before the case exists (signed out, `CF-NOPE` → `forbidden`). Shared pure logic is in `view-model.ts`, shapes in `view-types.ts`. "Now" is the server clock | Verifier bug 1: demo identity failed open to admin. Probing case ids while signed out leaks existence | Keep the mock; check after load | ACCEPTED |
 
+## Implementation decisions (P4, 1 Dec)
+| ID | Date | Decision | Why | Alternatives | Status |
+|---|---|---|---|---|---|
+| D-33 | 1 Dec | **Department screens offer controls by role, and the server still decides.** `load.ts` hides actions the signed-in role can never take (via `decide()`) and every control on a locked case except reopen. Every mutation goes through `useCaseAction` (`components/case/action-ui.tsx`): success only on `ok: true`, then `router.refresh()`; on failure the server message and engine reasons are shown and the form keeps its input | Hick: don't offer what will be refused. B-06: never fake success | Show every button and let the server refuse | ACCEPTED |
+| D-34 | 1 Dec | **Checkout lives in `src/server/checkout.ts`.** `confirmCheckout` (admin, `checkout.confirm`) unwraps `confirmDischarge`, then stamps `discharged_by/at` on the case and sets the admission to `discharged`. `reopenDischargedCase` (admin, `case.reopen`, reason required) clears that stamp and sets the admission back to `active` `[ASSUMED]` (Q-39). The audit log keeps the earlier discharge | `persistSnapshot` writes status only, so the stamp had nowhere to come from | Stamp in `persistSnapshot` | ACCEPTED |
+| D-35 | 1 Dec | **`recordClinicalDecisionAction` added in P4** (doctor only, `clinical_decision.record`), shown on the Documents page. Sc-A cannot be completed through the UI without it; the generic activity-update action (3.3) is still not built | Smallest path to an end-to-end Sc-A | Wait for 3.3 | ACCEPTED |
+| D-36 | 1 Dec | **e2e runs on its own DB** (`data/e2e.db`, reset + seeded by Playwright's `webServer`), port 3100, `channel: "chromium"` (headless shell not installed). The one seeded case is walked in story order: Sc-D → Sc-H → Sc-C/Sc-B → Sc-A, serially | The demo DB is never touched; one case is enough to cover all five scenarios in order | Reset endpoint per test | ACCEPTED |
+
 ## Product decisions taken this session
 | ID | Date | Decision | Why | Status |
 |---|---|---|---|---|

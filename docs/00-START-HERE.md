@@ -23,10 +23,10 @@ last_updated: 2026-12-01
 ## Current state
 | | |
 |---|---|
-| Stage | P3: role dashboards + case view on real data; P3a server actions for documents, nursing, billing, reassignment, notifications (166 tests, 1 Dec 2026) |
-| Next | P4 department screens on the P3a actions, then checkout (4.4) |
+| Stage | P4 done: documents, nursing, billing and checkout screens on real server actions; e2e Sc-A/B/C/D/H pass (185 unit tests + 4 e2e, 1 Dec 2026) |
+| Next | P3 leftovers (lookup/new request, activity update + reassignment UI, history tab), then P5 AI + patient view |
 | Blocking questions | None blocking. Skim Q-32…Q-38 (P3 assumptions); Q-34 billing four-eyes worth asking the hospital |
-| Open questions / assumptions | 31 / 31 |
+| Open questions / assumptions | 32 / 32 |
 | Live link | none (code: github.com/V-UNiQuE-V/CareFlow, `main`) |
 
 ## Hard rules

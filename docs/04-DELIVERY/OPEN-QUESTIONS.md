@@ -52,10 +52,11 @@ All 12 rules come from PRD §10.3 `[CONFIRMED]`. The PRD does not define them pr
 |---|---|---|---|---|
 | Q-32 | Does correcting an already-recorded nursing checklist item need a reason? (AC-06.4 says only "traceable") | Nursing screen | Yes, a reason is required | Open |
 | Q-33 | Reassignment rules | Admin screen | A reason is needed when replacing a named assignee; a first assignment from the queue needs none. The assignee must be an active staff member of the owning department | Open |
-| Q-34 | Billing authority | Money safety | Any billing user may verify a payment, **including the one who recorded it** (no four-eyes rule in the PRD; **worth asking the hospital**). "Bill prepared" needs at least one charge. Granting financial clearance completes payment reconciliation. Clearances are revoked by the role that grants them, with a reason | Open |
+| Q-34 | Billing authority | Money safety | `[ASSUMED]`, kept in the P4 billing page: any billing user may verify a payment, **including the one who recorded it** (no four-eyes rule in the PRD; **worth asking the hospital**). "Bill prepared" needs at least one charge. Granting financial clearance completes payment reconciliation. Clearances are revoked by the role that grants them, with a reason | Open |
 | Q-35 | Who gets which notification? (FR-10) | Noise vs missed work | Assigned → assignee. Blocked/rejected → admins + assignee. Ready → admins. On hold → admins + requesting doctor. Draft saved → requesting doctor. Draft rejected → its author. Clearance changes → admins. Unverified payment → billing. Discharged → requesting doctor. Never yourself. No patient feed in v1 | Open |
 | Q-36 | AC-05.5: may a doctor approve a draft that still lists missing fields? | Sc-F | Not blocked yet (the missing-field marker format comes with P5 AI drafting). Revisit in P5 | Open |
 | Q-37 | Should staff see overdue counts for *other* departments? (FR-13 says "authorized users") | Dashboard | Yes, every staff role sees all departments' delays | Open |
 | Q-38 | Who owns a newly requested case before any department starts? | "Waiting on" wording | The engine attributes "Case is requested" to Administration; the dashboard lists the departments with open tasks | Open |
+| Q-39 | When a discharged case is reopened, does the admission go back to active? | Bed / census reports | `[ASSUMED]` Yes: reopen clears the case's discharge stamp and sets the admission to active; the audit log keeps the earlier discharge (D-34) | Open |
 
-Counts (1 Dec, end of P3 server + case view/dashboard): 31 open · 31 with an `[ASSUMED]` default · Q-13, Q-24, Q-27…Q-31 answered.
+Counts (1 Dec, end of P4): 32 open · 32 with an `[ASSUMED]` default · Q-13, Q-24, Q-27…Q-31 answered.
