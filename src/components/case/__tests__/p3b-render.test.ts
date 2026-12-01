@@ -6,8 +6,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { DEPARTMENT_LABEL } from "../../../lib/workflow";
-import { getCaseViewMock } from "../mock/api";
-import { MOCK_NOW, mockCases } from "../mock/data";
+import { MOCK_NOW, mockCases } from "./fixtures/cases";
+import { fixtureCaseView } from "./fixtures/views";
 import { buildSignOff } from "../sign-off";
 import { SignOffSheet } from "../sign-off-sheet";
 
@@ -22,11 +22,10 @@ function text(html: string): string {
 }
 
 async function render(id: string) {
-  const r = await getCaseViewMock(id, "u-admin-sen");
-  if (!r.ok) throw new Error(r.message);
-  const sheet = buildSignOff(r.data);
-  const html = renderToStaticMarkup(createElement(SignOffSheet, { sheet, asOf: MOCK_NOW, discharged: r.data.discharged }));
-  return { view: r.data, sheet, html, txt: text(html) };
+  const view = fixtureCaseView(id);
+  const sheet = buildSignOff(view);
+  const html = renderToStaticMarkup(createElement(SignOffSheet, { sheet, asOf: MOCK_NOW, discharged: view.discharged }));
+  return { view, sheet, html, txt: text(html) };
 }
 
 describe("sign-off sheet renders every engine reason (AC-08.3)", () => {

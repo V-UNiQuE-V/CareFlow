@@ -21,3 +21,5 @@ next-env.d.ts
 .vercel
 docs/05-SESSIONS/raw/
 .env
+# local demo database (pnpm db:reset)
+data/*.db

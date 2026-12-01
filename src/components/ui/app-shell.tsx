@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { ClipboardCheck, LayoutDashboard, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { switchDemoUser } from "../case/mock/switch-user";
+import { signInAsAction } from "../../server/actions";
 import { ThemeToggle } from "./theme-toggle";
 
 export interface ShellCase {
@@ -96,7 +96,7 @@ export function AppShell({ viewer, people, cases, asOf, children }: Props) {
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle className="size-8" />
             <span className="hidden items-center gap-2 rounded-md border border-hairline px-2.5 py-1 font-mono text-[12px] text-muted-foreground sm:inline-flex">
-              <span className="size-1.5 rounded-full bg-muted-foreground/60" aria-hidden="true" /> Demo clock {asOf} IST
+              <span className="size-1.5 rounded-full bg-muted-foreground/60" aria-hidden="true" /> As of {asOf} IST
             </span>
           </div>
         </header>
@@ -199,7 +199,7 @@ function ViewerSwitch({ collapsed, viewer, people }: { collapsed: boolean; viewe
     .slice(0, 2)
     .join("");
   return (
-    <form ref={form} action={switchDemoUser} className={cn("flex items-center gap-2.5 border-t border-hairline p-3", collapsed && "justify-center")}>
+    <form ref={form} action={signInAsAction} className={cn("flex items-center gap-2.5 border-t border-hairline p-3", collapsed && "justify-center")}>
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-[12px] font-semibold" aria-hidden="true">
         {initials}
       </span>

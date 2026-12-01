@@ -3,19 +3,17 @@ import { notFound } from "next/navigation";
 import { ActivityLanes, DocumentsPanel, MoneyPanel } from "../../../../components/case/case-detail";
 import { BedTag } from "../../../../components/case/dashboard";
 import { when } from "../../../../components/case/format";
-import { getCaseViewMock } from "../../../../components/case/mock/api";
-import { MOCK_NOW } from "../../../../components/case/mock/data";
-import { getDemoViewerId } from "../../../../components/case/mock/viewer";
 import { buildSignOff } from "../../../../components/case/sign-off";
 import { SignOffSheet } from "../../../../components/case/sign-off-sheet";
 import { CaseStatusBadge } from "../../../../components/ui/badges";
 import { Icon } from "../../../../components/ui/icons";
+import { getCaseViewAction } from "../../../../server/actions";
 
 export const metadata = { title: "Discharge case, CareFlow" };
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = await getCaseViewMock(decodeURIComponent(id), await getDemoViewerId());
+  const r = await getCaseViewAction(decodeURIComponent(id));
 
   if (!r.ok && r.code === "not_found") notFound(); // real 404, with the page in ./not-found.tsx
   if (!r.ok) {
@@ -29,7 +27,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   }
 
   const v = r.data;
-  const asOf = MOCK_NOW;
+  const asOf = new Date().toISOString();
   const sheet = buildSignOff(v);
   // Third field: true when the value is a code or time (mono), false for names.
   const facts: [string, string, boolean][] = [

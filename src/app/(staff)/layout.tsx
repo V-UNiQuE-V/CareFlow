@@ -1,26 +1,29 @@
 import type { ReactNode } from "react";
 import { when } from "../../components/case/format";
-import { getDashboardMock } from "../../components/case/mock/api";
-import { MOCK_NOW, PEOPLE } from "../../components/case/mock/data";
-import { switchDemoUser } from "../../components/case/mock/switch-user";
-import { getDemoViewerId } from "../../components/case/mock/viewer";
 import { AppShell } from "../../components/ui/app-shell";
 import { CASE_STATUS } from "../../components/ui/status";
+import { getDb } from "../../db/client";
+import { getCurrentUser } from "../../lib/auth/session";
+import { listSignInUsers } from "../../lib/auth/users";
+import { getDashboardAction, signInAsAction } from "../../server/actions";
 
 const ROLE_LABEL = { doctor: "doctor", nurse: "nurse", billing: "billing", admin: "discharge desk", patient: "patient" } as const;
 
 export default async function StaffLayout({ children }: { children: ReactNode }) {
-  const viewerId = await getDemoViewerId();
-  const people = PEOPLE.map((p) => ({ id: p.id, name: p.name, roleLabel: ROLE_LABEL[p.role] }));
-  const viewer = people.find((p) => p.id === viewerId);
-  // Deny by default: nobody signed in sees no cases, only the demo sign-in.
-  if (!viewer) return <DemoSignIn people={people} />;
-  const r = await getDashboardMock(viewerId);
+  const user = await getCurrentUser();
+  const staff = (await listSignInUsers(getDb()))
+    .filter((u) => u.active && u.role !== "patient" && u.department)
+    .map((u) => ({ id: u.id, name: u.name, roleLabel: ROLE_LABEL[u.role] }));
+  // Deny by default: nobody signed in (or a patient login) sees no cases here, only the demo sign-in.
+  const viewer = user ? staff.find((p) => p.id === user.id) : undefined;
+  if (!viewer) return <DemoSignIn people={staff} />;
+  const r = await getDashboardAction();
   const cases = r.ok
     ? r.data.cases.active.map((c) => ({ id: c.case.id, bed: c.patient.bed, patient: c.patient.name, status: CASE_STATUS[c.case.status].label }))
     : [];
+  const asOf = r.ok ? r.data.asOf : new Date().toISOString();
   return (
-    <AppShell viewer={viewer} people={people} cases={cases} asOf={when(MOCK_NOW, MOCK_NOW)}>
+    <AppShell viewer={viewer} people={staff} cases={cases} asOf={when(asOf, asOf)}>
       {children}
     </AppShell>
   );
@@ -37,7 +40,7 @@ function DemoSignIn({ people }: { people: { id: string; name: string; roleLabel:
       <ul className="mt-6 divide-y divide-hairline overflow-hidden rounded-lg border border-hairline bg-surface">
         {people.map((p) => (
           <li key={p.id}>
-            <form action={switchDemoUser}>
+            <form action={signInAsAction}>
               <input type="hidden" name="uid" value={p.id} />
               <button
                 type="submit"

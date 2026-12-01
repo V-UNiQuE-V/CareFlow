@@ -4,7 +4,7 @@
  * It only adds who signed the lines the engine considers met.
  */
 import { DEFAULT_POLICY, type CaseStatus, type Department, type UnmetReason } from "../../lib/workflow";
-import type { CaseView, Stamp } from "./mock/contract";
+import type { CaseView, Stamp } from "../../server/view-types";
 
 export interface SignOffLine {
   id: string;

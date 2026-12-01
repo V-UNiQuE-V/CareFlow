@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { ActivityStatusBadge, AiDraftLabel, CaseStatusBadge, OverdueBadge } from "../ui/badges";
 import { Icon } from "../ui/icons";
 import { span, when } from "./format";
-import type { CaseRow, Dashboard, OverviewView, PatientRef, WorkItem } from "./mock/contract";
+import type { CaseRow, Dashboard, OverviewView, PatientRef, WorkItem } from "../../server/view-types";
 
 /** Bed and ward, read the way a ward board is read: bed first. */
 export function BedTag({ patient, className }: { patient: PatientRef; className?: string }) {

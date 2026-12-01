@@ -188,3 +188,21 @@ Both new guards for bugs 2 and 5 were mutation-checked: putting the old code bac
 - `motion`, Toaster and the copied primitives are unused until P3.6/P4.
 
 **Shared-file change:** `vitest.config.ts` gained `oxc: { jsx: { runtime: "automatic" } }`. tsconfig keeps `jsx: preserve` for Next, so without it no test can render a component. Keep it at merge.
+
+## Revision 3 (1 Dec): wired to the real reads and session
+The mocks are gone from the app. [OBSERVED] in code and in the running app on a seeded DB.
+- **New staff reads in `src/server/views.ts`:** `getCaseView` and `getDashboard`. feat/api never added them, so they were written here in the same style: framework-free core, `runRead(..., "case.read")`, `ActionResult`. They are exposed as `getCaseViewAction` and `getDashboardAction` in `src/server/actions.ts`.
+- **Shared logic moved to `src/server/`:**
+  - `view-model.ts` (pure): work queue, overview tabs, delays, overdue.
+  - `view-types.ts`: the read shapes, formerly `mock/contract.ts`. `ActionResult` is now re-exported from `result.ts`.
+- **Identity:** `getCurrentUser` / `signInAs` (cookie `cf_uid`), with a new `signInAsAction` form action. The old `cf_demo_uid` cookie is ignored.
+- **Deny by default is kept:**
+  - Nobody signed in, a patient login, the system actor, or a deactivated user sees only "Who is signing in?". The sign-in list is staff only.
+  - Reads check identity before loading the case, so signed out, `CF-NOPE` is `forbidden`, not `not_found`.
+- **Clock:** "now" is the real server clock (the chip reads "As of HH:MM IST"). The seeded due times (10:30Z) are Q-18 placeholders, so after 16:00 IST every CF-DEMO-001 task shows as overdue.
+- **Seed is one case:** the real dashboard shows only CF-DEMO-001 (requested, no documents). The five engine-replayed cases now live in `src/components/case/__tests__/fixtures/` and drive the UI and render tests through the same `buildDashboard`.
+- **Not stored yet:** `missingFields` on document versions is always `[]` until P4 AI drafting records it.
+- **Tests:** `src/server/__tests__/p3b-views.test.ts` (FR-01, FR-08, FR-13, AC-09.4, Sc-H) runs against a seeded DB. 166/166 pass; tsc clean.
+- **Screens:** `docs/screens/p3b/real-*.png`. The older `p3b/*.png` screenshots show fixture data.
+- **Also:** `data/*.db` is added to `.gitignore`. The local demo DB was untracked in every checkout.
+- **Empty state:** the Documents section says nothing has been drafted yet when a case has no documents.

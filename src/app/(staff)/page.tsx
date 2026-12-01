@@ -1,9 +1,8 @@
 import { DEPARTMENT_LABEL } from "../../lib/workflow";
 import { CaseTable, DelayList, OVERVIEW_ORDER, OverviewTabs, overviewLabel, WorkQueue } from "../../components/case/dashboard";
 import { when } from "../../components/case/format";
-import { getDashboardMock } from "../../components/case/mock/api";
-import type { OverviewView } from "../../components/case/mock/contract";
-import { getDemoViewerId } from "../../components/case/mock/viewer";
+import { getDashboardAction } from "../../server/actions";
+import type { OverviewView } from "../../server/view-types";
 
 export const metadata = { title: "Dashboard, CareFlow" };
 
@@ -12,7 +11,7 @@ const TITLE = { clinical: "Clinical work", nursing: "Nursing work", billing: "Bi
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const { view: raw } = await searchParams;
   const view: OverviewView = OVERVIEW_ORDER.includes(raw as OverviewView) ? (raw as OverviewView) : "active";
-  const r = await getDashboardMock(await getDemoViewerId());
+  const r = await getDashboardAction();
   if (!r.ok) {
     return (
       <div role="alert" className="mx-auto w-full max-w-[1100px] px-4 py-8 md:px-8">

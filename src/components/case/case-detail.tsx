@@ -1,8 +1,7 @@
 import { DEPARTMENT_LABEL, formatInr } from "../../lib/workflow";
 import { ActivityStatusBadge, AiDraftLabel, OverdueBadge } from "../ui/badges";
-import { DEPARTMENTS_IN_ORDER } from "./mock/engine";
 import { span, when } from "./format";
-import type { ActivityView, CaseView, DocumentVersionView } from "./mock/contract";
+import { DEPARTMENTS_IN_ORDER, type ActivityView, type CaseView, type DocumentVersionView } from "../../server/view-types";
 
 /** AC-08.1: every activity, its owner, its status, in one view, grouped by the department that owns it. */
 export function ActivityLanes({ view, asOf }: { view: CaseView; asOf: string }) {
@@ -85,7 +84,12 @@ export function DocumentsPanel({ view, asOf }: { view: CaseView; asOf: string })
       <h2 id="documents" className="font-display text-[28px] leading-[1.1]">
         Documents
       </h2>
-      <ul className="divide-y divide-hairline overflow-hidden rounded-md border border-hairline bg-surface">
+      {view.documents.length === 0 ? (
+        <p className="rounded-md border border-hairline bg-surface px-5 py-4 text-sm text-muted-foreground">
+          No discharge summary or patient instructions drafted yet. The clinical team starts them.
+        </p>
+      ) : null}
+      <ul className={view.documents.length ? "divide-y divide-hairline overflow-hidden rounded-md border border-hairline bg-surface" : "hidden"}>
         {view.documents.map((d) => {
           const v = d.versions[0];
           return (

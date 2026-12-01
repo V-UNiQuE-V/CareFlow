@@ -5,13 +5,15 @@
  * Every action returns ActionResult (src/server/result.ts): show `message` on `ok: false` and keep the user's input.
  */
 import { getDb } from "../db/client";
-import { getCurrentUser } from "../lib/auth/session";
+import { redirect } from "next/navigation";
+import { getCurrentUser, signInAs } from "../lib/auth/session";
 import type { ActionResult } from "./result";
 import * as assignment from "./assignment";
 import * as billing from "./billing";
 import * as docs from "./documents";
 import * as notifications from "./notifications";
 import * as nursing from "./nursing";
+import * as views from "./views";
 
 type Core<I, O> = (db: ReturnType<typeof getDb>, actorId: string, input: I) => Promise<ActionResult<O>>;
 
@@ -89,4 +91,18 @@ export async function listNotificationsAction(opts: { unreadOnly?: boolean; limi
 }
 export async function markNotificationsReadAction(keys: string[]) {
   return asUser(notifications.markNotificationsRead, keys);
+}
+
+// ── Staff reads (P3b: FR-08 case view, FR-13 dashboard) ──
+export async function getCaseViewAction(caseId: string) {
+  return asUser((db, actorId, id: string) => views.getCaseView(db, actorId, id), caseId);
+}
+export async function getDashboardAction() {
+  return asUser((db, actorId) => views.getDashboard(db, actorId), undefined);
+}
+
+// ── Demo sign-in (D-04 role switcher). signInAs refuses unknown, deactivated and system accounts. ──
+export async function signInAsAction(formData: FormData): Promise<void> {
+  const r = await signInAs(String(formData.get("uid") ?? ""));
+  if (r.ok) redirect("/");
 }
