@@ -5,7 +5,6 @@
 import {
   Bot,
   ChevronLeft,
-  ChevronRight,
   CircleCheck,
   CircleDashed,
   CircleDot,
@@ -18,7 +17,6 @@ import {
   OctagonExclamationPoint,
   OctagonPause,
   PencilLine,
-  Signature,
   UserCheck,
   type LucideIcon,
 } from "lucide-react";
@@ -39,8 +37,6 @@ const ICONS = {
   "clock-alert": ClockExclamationPoint,
   bot: Bot,
   "chevron-left": ChevronLeft,
-  "chevron-right": ChevronRight,
-  "pen-signature": Signature,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

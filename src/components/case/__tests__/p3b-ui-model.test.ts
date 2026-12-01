@@ -81,6 +81,12 @@ describe("why not ready (AC-08.3)", () => {
     for (const l of sheet.lines) expect(l.signed?.by ?? l.note).toBeTruthy();
   });
 
+  it("a requested case's open-tasks line waits on the departments that own those tasks, not on Administration", async () => {
+    const sheet = buildSignOff(await view("CF-2026-0139"));
+    const tasks = sheet.lines.find((l) => l.id === "mandatory_activities_closed")!;
+    expect(tasks.waitingOn).toEqual(["nursing", "billing"]);
+  });
+
   it("a requested case says it cannot be judged yet rather than inventing gaps", async () => {
     const sheet = buildSignOff(await view("CF-2026-0139"));
     expect(sheet.notEvaluable?.message).toBe("Case is requested");
@@ -142,7 +148,30 @@ describe("role dashboards (FR-13)", () => {
     expect(item?.aiDraft).toEqual({ document: "Patient discharge instructions", versionNo: 1 });
   });
 
-  it("a patient cannot load the staff dashboard", async () => {
-    expect(await getDashboardMock("p-001")).toMatchObject({ ok: false, code: "forbidden" });
+  it("an unknown or non-staff id gets a typed forbidden failure, not a dashboard", async () => {
+    // Real role checks (patient role, deny-by-default session) arrive with getCurrentUser at merge; see ui.md.
+    for (const id of ["p-001", "garbage", ""]) expect(await getDashboardMock(id)).toMatchObject({ ok: false, code: "forbidden" });
+  });
+
+  it("tasks with a due time come before tasks without one, earliest first (after overdue)", async () => {
+    for (const uid of ["u-nurse-das", "u-bill-rao", "u-doc-mehta", "u-admin-sen"]) {
+      const r = await getDashboardMock(uid);
+      if (!r.ok) throw new Error(r.message);
+      const rest = r.data.myWork.filter((w) => !w.activity.overdue).map((w) => w.activity.dueAt);
+      const firstMissing = rest.indexOf(null);
+      if (firstMissing >= 0) expect(rest.slice(firstMissing).every((d) => d === null)).toBe(true);
+      const dated = rest.filter((d): d is string => d !== null);
+      expect(dated).toEqual([...dated].sort());
+    }
+  });
+
+  it('"Waiting on <my department>" lists exactly the cases that have a task in my queue', async () => {
+    for (const uid of ["u-nurse-das", "u-bill-rao", "u-doc-mehta", "u-admin-sen"]) {
+      const r = await getDashboardMock(uid);
+      if (!r.ok) throw new Error(r.message);
+      const waiting = new Set(r.data.cases.waiting.map((c) => c.case.id));
+      const queued = new Set(r.data.myWork.map((w) => w.caseId));
+      expect(waiting).toEqual(queued);
+    }
   });
 });

@@ -71,10 +71,10 @@ BUILD-PLAN has no "P3b". It is read here as:
 | `src/app/(staff)/layout.tsx` | Staff shell: wordmark, "synthetic patients" notice, role switcher, skip link |
 | `src/app/(staff)/page.tsx` | Role dashboard (3.5) |
 | `src/app/(staff)/case/[id]/page.tsx` | Case view (3.2) |
-| `src/components/ui/{icons.tsx,status.ts,badges.tsx,role-switcher.tsx}` | Inline lucide-style icons, status vocabulary, `ActivityStatusBadge`, `CaseStatusBadge`, `OverdueBadge`, `AiDraftLabel` |
+| `src/components/ui/{icons.tsx,status.ts,badges.tsx,app-shell.tsx,theme-toggle.tsx}` | lucide icon map, status vocabulary, `ActivityStatusBadge`, `CaseStatusBadge`, `OverdueBadge`, `AiDraftLabel`, app shell with viewer switch (`role-switcher.tsx` was removed in Revision 2) |
 | `src/components/case/{dashboard.tsx,case-detail.tsx,sign-off.ts,sign-off-sheet.tsx,format.ts}` | Work queue, overview tabs + table, delay list; activity lanes, documents, bill; sign-off model + sheet; IST formatting |
 | `src/components/case/mock/{contract.ts,data.ts,api.ts,engine.ts,viewer.ts,switch-user.ts}` | Mock API (see above) |
-| `src/components/case/__tests__/p3b-ui-model.test.ts` | 15 tests: FR-08, FR-13, B-07, Sc-B/Sc-H shapes |
+| `src/components/case/__tests__/p3b-ui-model.test.ts`, `p3b-render.test.ts` | 28 tests: FR-08, FR-13, B-07, Sc-B/Sc-H shapes; the render file renders the real sign-off sheet to HTML |
 | `docs/screens/p3b/*.png` | Case (light desktop), on-hold case (dark mobile), discharge desk (light desktop), nurse dashboard (light mobile) |
 
 ## What the screens do
@@ -92,7 +92,7 @@ BUILD-PLAN has no "P3b". It is read here as:
 - **Not found / dashboard failure:** a plain message saying what to do next (B-06 read side).
 
 ## Result
-- `npx vitest run --reporter=dot`: **16 files, 106 passed** (91 baseline + 15 new). `npx tsc --noEmit`: clean.
+- `npx vitest run --reporter=dot`: **17 files, 119 passed** (91 baseline + 28 new, after the verifier round below). `npx tsc --noEmit`: clean.
 - All routes return 200 under `next dev --webpack`: dashboard, 5 cases, unknown case, `?view=overdue`. 375 px wide: no horizontal overflow.
 - Contrast, computed from the tokens: every text/background pair is ≥ 5.3:1 in light and dark (badges, muted text on all three surfaces, signature blue).
 - `impeccable detect` on all changed UI files: no findings.
@@ -115,14 +115,14 @@ BUILD-PLAN has no "P3b". It is read here as:
 - **Q-24:** resolved for P3 by the direction above. Next step: rewrite `docs/03-SYSTEM/DESIGN-SYSTEM.md` §0/§2 from this file (BUILD-PLAN 3.0).
 - **BUILD-PLAN:** 3.2 and 3.5 "UI done on mock data". Don't tick them until they are wired to real reads.
 - **DECISIONS (proposed):**
-  - D-30: Atkinson Hyperlegible Next, one family, slashed zero accepted.
+  - ~~D-30: Atkinson Hyperlegible Next~~ (superseded by Revision 2: NiryatIQ fonts).
   - D-31: "Why not ready" rendered as a sign-off sheet grouped by policy requirement. Grouping is display only; unmet ⇔ an engine reason.
-  - D-32: inline SVG icons instead of `lucide-react` (avoids a lockfile change during parallel work).
+  - ~~D-32: inline SVG icons~~ (superseded by Revision 2: lucide-react).
 - **CURRENT-STATE:** dashboard and case view exist on **mock** data (engine-computed). There is no real read path yet.
 - **CHANGELOG:** first screens, a role dashboard and a case view with discharge sign-off.
 - **OPEN-QUESTIONS:**
   - (new) Should staff see overdue counts for other departments, or only their own? The dashboard currently shows every department's to every role (FR-13 says "authorized users").
-  - (new) What does a requested case wait on? The UI says "Not started by any department". The engine attributes the not-evaluable reason to Administration.
+  - (new) What does a requested case wait on? The engine attributes its not-evaluable reason to Administration, and the sheet shows that. The dashboard column lists the departments with open tasks (Clinical, Nursing, Billing). Confirm with the hospital who owns "pick up a new request".
 
 ## Revision 2: NiryatIQ framework and look (owner request, 1 Dec)
 **Asked:** "https://niryatiq-six.vercel.app/ I want UI like this. Check the website he build i want the exact frontend framework. Once that is done push onto github."
@@ -161,3 +161,29 @@ BUILD-PLAN has no "P3b". It is read here as:
 - `node_modules` in this worktree is now a real pnpm install (pnpm 9.15.9, per `packageManager`). The junction to the main checkout was removed with `rmdir`, which leaves the target untouched. Turbopack works again.
 - `package.json` and `pnpm-lock.yaml` changed. **At merge, expect a lockfile conflict with feat/api** if it also changed dependencies. Take both sets of deps and re-run `pnpm install` to regenerate.
 - DESIGN-SYSTEM.md: Q-24 is now answered by the owner ("like NiryatIQ"). Its §0–§2 text still describes NiryatIQ's older *paper + saffron* system, not the live zinc look. Rewrite it from this section at merge (BUILD-PLAN 3.0).
+
+## Verifier round 1 (1 Dec): findings and fixes
+The `verifier` subagent ran read-only against P3b. Verdict: **works as scoped on mock data, not "done" under AGENTS.md** (mocked). `next build` passed; 10 routes rendered under `next start`.
+
+| # | Finding | Fix | Test that now guards it |
+|---|---|---|---|
+| 2 | Sheet credited whoever finished the last task as signer of "Department tasks closed" | No signer on that line; it reads "Every department task is closed". Each task keeps its own stamp | `p3b-render`: "never names a signer"; "every signer shown is a real stamp from the case record" |
+| 3 | Engine's not-evaluable message never shown; fixed text would be wrong for a cancelled case | Verdict shows the engine message + its owner ("Waiting on Administration"), then a per-status explanation (cancelled shows its reason) | `p3b-render`: every reason's words and owner appear in rendered HTML, for every case |
+| 4 | Requested case counted in "Waiting on Administration" while its row said "Not started by any department" | One rule, `actionableTasks()` in `mock/api.ts`, feeds both the work queues and the "Waiting on" column/tab | `p3b-ui-model`: waiting tab == cases in my queue, for all four roles |
+| 5 | "No due time" tasks sorted before dated ones (`"~"` sorts before digits in `localeCompare`) | Explicit comparator: overdue, then by due time, undated last | `p3b-ui-model`: due-time order, for all four roles |
+| 6 | Requested case's "tasks closed" line said "Waiting on Administration" | Falls back to the owners of the open tasks that requirement covers (policy data) | `p3b-ui-model`: requested case's tasks line waits on Nursing and Billing |
+
+Both new guards for bugs 2 and 5 were mutation-checked: putting the old code back makes them fail.
+
+**Nits fixed:**
+- Unknown case is a real **404** (`case/[id]/not-found.tsx`).
+- The bill shows "Credit due to the patient" instead of hiding a credit.
+- The header chip reads "Demo clock 11:00 IST" with a neutral dot, so it no longer looks live.
+- Unused icons were removed.
+- The "patient can't load the dashboard" test was renamed to what it really checks (unknown or non-staff id).
+
+**Still open, needs the merge:**
+- Bug 1: the demo identity fails open to the discharge desk, and the case read has no role check. The real `getCurrentUser` must deny by default. Fix this when the mock is swapped.
+- `motion`, Toaster and the copied primitives are unused until P3.6/P4.
+
+**Shared-file change:** `vitest.config.ts` gained `oxc: { jsx: { runtime: "automatic" } }`. tsconfig keeps `jsx: preserve` for Next, so without it no test can render a component. Keep it at merge.

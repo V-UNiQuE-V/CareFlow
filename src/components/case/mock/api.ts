@@ -93,21 +93,34 @@ export async function getCaseViewMock(caseId: string, now = MOCK_NOW): Promise<A
   return { ok: true, data: caseView(m, now) };
 }
 
+/**
+ * Open tasks someone can act on now. Final checkout only becomes actionable once the engine says ready.
+ * One rule for the work queues AND the "Waiting on" column/tab, so the two can never disagree.
+ */
+function actionableTasks(v: CaseView): ActivityView[] {
+  if (!ACTIVE_STATUSES.has(v.case.status)) return [];
+  return v.activities.filter((a) => !CLOSED.has(a.status) && (a.kind !== "final_checkout" || v.case.status === "ready_for_checkout"));
+}
+
 function row(v: CaseView): CaseRow {
-  const waitingOn = DEPARTMENTS_IN_ORDER.filter((d) => v.case.eligibility.reasons.some((r) => r.owner === d));
+  const open = actionableTasks(v);
   return {
     case: v.case,
     patient: v.patient,
     expectedDischargeAt: v.expectedDischargeAt,
     overdueCount: v.activities.filter((a) => a.overdue).length,
-    // A requested case can't be judged yet; it waits on every department that owns an open task to start.
-    waitingOn:
-      v.case.status === "ready_for_checkout"
-        ? ["administration"]
-        : v.case.status === "requested"
-          ? DEPARTMENTS_IN_ORDER.filter((d) => v.activities.some((a) => a.ownerDepartment === d && !CLOSED.has(a.status)))
-          : waitingOn,
+    waitingOn: DEPARTMENTS_IN_ORDER.filter((d) => open.some((a) => a.ownerDepartment === d)),
   };
+}
+
+/** Overdue first, then by due time; tasks without a due time go last. */
+function byUrgency(x: WorkItem, y: WorkItem): number {
+  const a = x.activity;
+  const b = y.activity;
+  if (a.overdue !== b.overdue) return a.overdue ? -1 : 1;
+  if (a.dueAt && b.dueAt) return a.dueAt.localeCompare(b.dueAt);
+  if (a.dueAt || b.dueAt) return a.dueAt ? -1 : 1;
+  return 0;
 }
 
 export async function getDashboardMock(viewerId: string = DEFAULT_VIEWER, now = MOCK_NOW): Promise<ActionResult<Dashboard>> {
@@ -119,10 +132,8 @@ export async function getDashboardMock(viewerId: string = DEFAULT_VIEWER, now = 
 
   const myWork: WorkItem[] = active
     .flatMap((v) =>
-      v.activities
-        .filter((a) => a.ownerDepartment === dept && !CLOSED.has(a.status))
-        // Final checkout is only actionable once the engine says ready.
-        .filter((a) => a.kind !== "final_checkout" || v.case.status === "ready_for_checkout")
+      actionableTasks(v)
+        .filter((a) => a.ownerDepartment === dept)
         .map((a): WorkItem => {
           const docKind = DOC_FOR_ACTIVITY[a.kind];
           const draft = docKind ? v.documents.find((d) => d.kind === docKind)?.versions[0] : undefined;
@@ -134,7 +145,7 @@ export async function getDashboardMock(viewerId: string = DEFAULT_VIEWER, now = 
           };
         }),
     )
-    .sort((x, y) => Number(y.activity.overdue) - Number(x.activity.overdue) || (x.activity.dueAt ?? "~").localeCompare(y.activity.dueAt ?? "~"));
+    .sort(byUrgency);
 
   const rows = views.map(row);
   const activeRows = rows.filter((r) => ACTIVE_STATUSES.has(r.case.status));

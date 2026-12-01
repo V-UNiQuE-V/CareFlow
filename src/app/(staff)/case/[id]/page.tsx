@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ActivityLanes, DocumentsPanel, MoneyPanel } from "../../../../components/case/case-detail";
 import { BedTag } from "../../../../components/case/dashboard";
 import { when } from "../../../../components/case/format";
@@ -15,6 +16,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const r = await getCaseViewMock(decodeURIComponent(id));
 
+  if (!r.ok && r.code === "not_found") notFound(); // real 404, with the page in ./not-found.tsx
   if (!r.ok) {
     return (
       <div role="alert" className="mx-auto w-full max-w-[1100px] space-y-3 px-4 py-8 md:px-8">
