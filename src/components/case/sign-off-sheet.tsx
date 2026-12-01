@@ -1,0 +1,126 @@
+import { DEPARTMENT_LABEL } from "../../lib/workflow";
+import { Icon } from "../ui/icons";
+import { when } from "./format";
+import type { SignOffLine, SignOffSheet as Sheet } from "./sign-off";
+
+/**
+ * "Why not ready" drawn as the paper discharge slip (FR-08, AC-08.3). Every unmet line is an empty signature
+ * line carrying the engine's own reason and the department it waits on. Nothing here decides readiness.
+ */
+export function SignOffSheet({ sheet, asOf, discharged }: { sheet: Sheet; asOf: string; discharged: { by: string; at: string } | null }) {
+  return (
+    <section aria-labelledby="signoff" className="sheet overflow-hidden">
+      <header className="border-b border-hairline px-5 pb-4 pt-5">
+        <h2 id="signoff" className="text-xl">
+          Discharge sign-off
+        </h2>
+        <Verdict sheet={sheet} discharged={discharged} asOf={asOf} />
+      </header>
+
+      {sheet.holds.length > 0 ? (
+        <div className="border-b border-hairline bg-[var(--blocked-soft)] px-5 py-4">
+          <p className="flex items-center gap-2 font-semibold text-blocked">
+            <Icon name="octagon-pause" />
+            On hold until {sheet.holds.length === 1 ? "this is" : "these are"} resolved
+          </p>
+          <ul className="mt-2 space-y-2">
+            {sheet.holds.map((h) => (
+              <li key={h.activityId ?? h.message} className="text-sm">
+                {h.message}
+                <span className="block text-ink-muted">Waiting on {DEPARTMENT_LABEL[h.owner]}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <ol className="px-5 py-2">
+        {sheet.lines.map((l) => (
+          <Line key={l.id} line={l} asOf={asOf} />
+        ))}
+      </ol>
+
+      <p className="border-t border-hairline px-5 py-3 text-xs text-ink-muted">
+        Checked by the workflow engine against the hospital&rsquo;s discharge rules at {when(asOf, asOf)}.
+      </p>
+    </section>
+  );
+}
+
+function Verdict({ sheet, discharged, asOf }: { sheet: Sheet; discharged: { by: string; at: string } | null; asOf: string }) {
+  if (discharged) {
+    return (
+      <p className="mt-2 flex items-start gap-2">
+        <Icon name="house" className="mt-0.5" />
+        <span>
+          Discharged by <span className="signature">{discharged.by}</span> at <span className="tabular">{when(discharged.at, asOf)}</span>. The record is locked.
+        </span>
+      </p>
+    );
+  }
+  if (sheet.notEvaluable) {
+    return (
+      <p className="mt-2 flex items-start gap-2 text-ink-muted">
+        <Icon name="inbox" className="mt-0.5" />
+        <span>No department has started on this request yet, so nothing can be signed. Every line below is still open.</span>
+      </p>
+    );
+  }
+  if (sheet.ready) {
+    return (
+      <p className="mt-2 flex items-start gap-2 text-done">
+        <Icon name="door-open" className="mt-0.5" />
+        <span className="font-semibold">Ready for checkout. Every sign-off is in place; the discharge desk confirms it.</span>
+      </p>
+    );
+  }
+  return (
+    <p className="mt-2 flex items-start gap-2">
+      <Icon name="circle-dashed" className="mt-0.5 text-attention" />
+      <span>
+        <span className="font-semibold">Not ready for checkout.</span>{" "}
+        {sheet.missingCount} {sheet.missingCount === 1 ? "item is" : "items are"} missing.
+      </span>
+    </p>
+  );
+}
+
+function Line({ line, asOf }: { line: SignOffLine; asOf: string }) {
+  return (
+    <li className="grid grid-cols-[18px_1fr] gap-x-3 border-b border-hairline py-3 last:border-b-0">
+      <Icon name={line.met ? "circle-check" : "circle-dashed"} className={`mt-0.5 ${line.met ? "text-done" : "text-ink-muted"}`} />
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <span className="font-semibold">{line.label}</span>
+          {line.met ? <span className="text-sm text-ink-muted">{line.id === "mandatory_activities_closed" ? "All departments" : DEPARTMENT_LABEL[line.owner]}</span> : null}
+        </p>
+        {line.met ? (
+          <p className="mt-1 text-sm">
+            {line.signed ? (
+              <>
+                <span className="sr-only">Signed by </span>
+                <span className="signature">{line.signed.by}</span>
+                <span className="tabular text-ink-muted"> at {when(line.signed.at, asOf)}</span>
+              </>
+            ) : (
+              <span className="text-ink-muted">{line.note ?? "Done"}</span>
+            )}
+          </p>
+        ) : (
+          <div className="mt-1">
+            <ul className="space-y-1 text-sm">
+              {line.reasons.length > 0 ? (
+                line.reasons.map((r) => <li key={r.activityId ?? r.message}>{r.message}</li>)
+              ) : (
+                <li className="text-ink-muted">Not started</li>
+              )}
+            </ul>
+            <p className="sign-line mt-3 pb-1 text-sm text-ink-muted">
+              Waiting on {line.waitingOn.map((d) => DEPARTMENT_LABEL[d]).join(" and ")}
+            </p>
+          </div>
+        )}
+      </div>
+    </li>
+  );
+}

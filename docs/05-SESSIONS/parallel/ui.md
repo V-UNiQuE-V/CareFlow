@@ -1,0 +1,125 @@
+---
+doc: parallel-session-notes
+session: ui (worktree careflow-ui, branch feat/ui)
+date: 2026-12-01
+phase: P3b (UI side of BUILD-PLAN 3.2 + 3.5, status badge, AI-draft label)
+---
+# P3b UI session notes
+
+> These notes live here, not in the notebook, on purpose. This session was told not to edit `state.json`, `00-START-HERE.md` or `SESSION-LOG.md`. The **Proposed notebook updates** section at the end is for whoever merges.
+
+## Asked
+"Phase P3b only: read DESIGN-SYSTEM.md §0-§1 first. Role dashboards, case detail with 'why not ready' reasons, status badges (icon + text, never colour alone), 'AI draft' labels. Use the frontend-design and impeccable skills. Mock the API from the contract. Do NOT edit state.json, 00-START-HERE.md or SESSION-LOG.md. Notes go to docs/05-SESSIONS/parallel/ui.md."
+
+## Owner answers (1 Dec, this session)
+- **Baseline:** the owner committed `main` (7d153b9), and this worktree was reset to it.
+- **Contract:** wait for the API session. That contract is now `feat/api` (503677a): `src/server/actions.ts` and `src/server/result.ts`, documented in `docs/05-SESSIONS/parallel/api.md`.
+- **Design system:** keep DESIGN-SYSTEM.md §1 rules as hard rules. Set a new CareFlow direction (§0/§2 are NiryatIQ's). **DESIGN-SYSTEM.md was not edited**; the direction is below and the tokens are in `src/app/globals.css`.
+
+## Scope mapping `[ASSUMED]`
+BUILD-PLAN has no "P3b". It is read here as:
+- **3.2:** case view showing every activity, its owner, its status as text plus icon, and "why not ready".
+- **3.5:** the role dashboards / operational overview.
+- **Plus:** a status badge component and the AI-draft label.
+
+**Not in scope:** 3.1 patient lookup / new request, 3.3 activity update UI, 3.4 history tab and 3.6 mutation failure states (no mutations are wired), and department screens (P4).
+
+## Design direction (CareFlow; replaces NiryatIQ §0 for this branch)
+| | |
+|---|---|
+| Subject | Getting one patient from "doctor says they can go" to "they have left", with every sign-off in place |
+| Audience | Discharge desk staff, ward doctors, nurses at the nursing station, billing clerks. Mostly desktop workstations, some tablets. Tired eyes, interrupted work |
+| Primary job | "What is stopping this patient going home, and is any of it mine?" |
+| World | The paper discharge slip passed between departments for signatures; the ward board at the nursing station (bed, name, what's pending); ballpoint-blue signatures; pale ward walls and white bed linen |
+| Signature moment | **The sign-off sheet.** "Why not ready" is drawn as a discharge slip. Each requirement is a line: a met one carries the signer's name and time in ballpoint blue; an unmet one is an empty signature line saying which department it's waiting on. The engine's reasons fill the empty lines. This is the only "paper" element on the screen |
+| Concept line | "Every sign-off, who gave it, and who it's waiting on." |
+
+### Tokens (see `src/app/globals.css`)
+- **Colour (light):**
+  - `--bg #ECF0EE`: ward-wall sage-grey. Deliberately not the cream default, and not NiryatIQ's paper.
+  - `--surface #FFFFFF`: bed linen.
+  - `--surface-2 #E2E8E5`
+  - `--ink #14262B`: deep chart-teal black.
+  - `--ink-muted #4E6066`
+  - `--hairline` at ink 10%.
+  - `--accent #1E52A3`: **ballpoint blue.** Used only for signatures, the one primary action and the focus ring.
+- **Status colours:** done `#1A7045`, attention `#8F530A`, blocked `#B3261E`, neutral = ink-muted. Every status always has its own icon and text (PRD §12, AC-08.2, B-07).
+- **Dark:** same roles, tuned for ≥ 4.5:1 contrast.
+- **Type:** Atkinson Hyperlegible (Braille Institute, designed to tell look-alike characters apart: 1/l/I, 0/O, which matters for bed numbers and MRNs). One family. Tabular figures for times and money. No monospace data labels.
+- **Layout:** 12-col, max 1200 px. Case view: activities by department lane in 7 cols, sign-off sheet in 5 cols (sticky). One column on mobile, with the sheet *first*, because it answers the primary job.
+- **Revision against generic defaults:**
+  - First pass was clinical teal accent + white cards. Rejected as the stock healthcare-SaaS look; ballpoint blue is tied to the signature moment.
+  - First pass had a stat-tile row on the overview (the "big number" default). Replaced with count-bearing filter tabs: the count sits next to what it measures, and clicking it filters the list (Hick, rule 12).
+  - Activities are a ruled list grouped by lane, not a grid of identical cards.
+
+## API mock (`src/components/case/mock/`)
+- `contract.ts` mirrors `ActionResult` from feat/api `src/server/result.ts`. **At merge:** replace it with `import type { ActionResult } from "@/server/result"`.
+- **Read shapes `[ASSUMED]`:**
+  - The feat/api contract has **no read action** for the case view or for the dashboard lists. P3a only covers department reads (`getBillingAction`, `getNursingChecklistAction`, `listCaseDocumentsAction`).
+  - The mock adds `getCaseViewMock(caseId)` and `getDashboardMock(userId)` in the same `ActionResult` shape. The `case` block matches what P3a mutations return: `{id, status, statusReason, eligibility}`.
+  - **API session to-do:** add `getCaseViewAction` and `getDashboardAction` with these shapes, or tell UI what to use instead.
+- **Readiness is never hand-written.** Mock cases are `CaseSnapshot`s built by running the real engine transitions (`requestCase`, `transitionActivity`, `grantClearance`…). Then `reconcileCaseStatus` + `checkoutEligibility(snapshot, DEFAULT_POLICY)` produce the status and reasons. A test checks this (`src/components/case/__tests__/mock-engine.test.ts`).
+- **Demo identity:** role switcher sets a `cf_demo_uid` cookie through a mock server action. **At merge:** swap to `signInAs` from `src/lib/auth/session.ts`. It is cosmetic only; permissions are enforced server side.
+- **Fixed clock:** the mock uses `MOCK_NOW = 2026-12-01T11:00:00+05:30` so "overdue" and the screenshots are stable.
+
+## Files authored
+| File | What |
+|---|---|
+| `src/app/globals.css` | CareFlow tokens (light + dark), Tailwind v4 `@theme`, badge/sheet/button component classes, reduced motion |
+| `src/app/layout.tsx` (edited) | Atkinson Hyperlegible Next via `next/font`, imports globals.css, `lang="en-IN"` |
+| `postcss.config.mjs` (new, root) | Wires Tailwind v4; the baseline had it installed but not configured. **Outside P3 paths, so flag at merge** |
+| `src/app/(staff)/layout.tsx` | Staff shell: wordmark, "synthetic patients" notice, role switcher, skip link |
+| `src/app/(staff)/page.tsx` | Role dashboard (3.5) |
+| `src/app/(staff)/case/[id]/page.tsx` | Case view (3.2) |
+| `src/components/ui/{icons.tsx,status.ts,badges.tsx,role-switcher.tsx}` | Inline lucide-style icons, status vocabulary, `ActivityStatusBadge`, `CaseStatusBadge`, `OverdueBadge`, `AiDraftLabel` |
+| `src/components/case/{dashboard.tsx,case-detail.tsx,sign-off.ts,sign-off-sheet.tsx,format.ts}` | Work queue, overview tabs + table, delay list; activity lanes, documents, bill; sign-off model + sheet; IST formatting |
+| `src/components/case/mock/{contract.ts,data.ts,api.ts,engine.ts,viewer.ts,switch-user.ts}` | Mock API (see above) |
+| `src/components/case/__tests__/p3b-ui-model.test.ts` | 15 tests: FR-08, FR-13, B-07, Sc-B/Sc-H shapes |
+| `docs/screens/p3b/*.png` | Case (light desktop), on-hold case (dark mobile), discharge desk (light desktop), nurse dashboard (light mobile) |
+
+## What the screens do
+- **Dashboard (`/`).** The heading is per role: Clinical work / Nursing work / Billing work / Discharge desk.
+  - "Your department's open tasks" lists overdue items first and shows bed, task, patient, assignee and blocked reason. It also shows the AI-draft label when the task is reviewing an AI draft.
+  - "Today's discharges" has count tabs that double as filters (AC-13.1): Active · Waiting on *your department* · With overdue tasks · Ready for checkout · Discharged.
+  - "Where tasks are late" groups overdue tasks by department (AC-13.2).
+- **Case (`/case/[id]`)**
+  - Header: bed tag, patient, case status badge, and facts (case, MRN, admission, attending, requested by/at, expected out).
+  - **Discharge sign-off sheet** (sticky on desktop, first on mobile):
+    - a verdict;
+    - an "On hold until resolved" block;
+    - one line per policy requirement. A met line shows the signer in ballpoint blue with the time. An unmet line shows the engine's reasons on an empty signature line, plus "Waiting on X and Y".
+  - Tasks by department lanes (AC-08.1, AC-08.2), Documents (AI-draft label + "the draft could not fill in" list), Bill (unverified money shown, not counted).
+- **Not found / dashboard failure:** a plain message saying what to do next (B-06 read side).
+
+## Result
+- `npx vitest run --reporter=dot`: **16 files, 106 passed** (91 baseline + 15 new). `npx tsc --noEmit`: clean.
+- All routes return 200 under `next dev --webpack`: dashboard, 5 cases, unknown case, `?view=overdue`. 375 px wide: no horizontal overflow.
+- Contrast, computed from the tokens: every text/background pair is ≥ 5.3:1 in light and dark (badges, muted text on all three surfaces, signature blue).
+- `impeccable detect` on all changed UI files: no findings.
+- `next build` **not run** (same as P3a).
+
+## Gotchas for whoever merges or runs this
+1. **`next dev` rewrites shared files.** On every start it rewrites `tsconfig.json` (`jsx: react-jsx`, `.next/dev/types` include) and appends a "nextjs-agent-rules" block to `AGENTS.md`. I reverted both after each run.
+   - Owner decision: either commit Next's tsconfig change once, or set `agentRules: false` in `next.config.ts`. Both files are outside this session's scope.
+2. **Turbopack refuses the `node_modules` junction.** The junction points outside the project root, so the worktree has to run `next dev --webpack`. This doesn't happen in the main checkout.
+3. **`tools/shoot.mjs` can't run** because the Playwright browsers aren't installed (`npx playwright install`). The screenshots were taken with the Playwright MCP browser instead. `shoot.mjs` also still writes NiryatIQ's localStorage key, which is harmless.
+4. **Atkinson's zero is slashed.** That is the typeface's legibility design (0 vs O), not a bug.
+
+## Not done / next
+- Real read actions: `getCaseViewAction` / `getDashboardAction` on the API side, then swap `mock/api.ts`, `mock/viewer.ts` (→ `getCurrentUser`) and `mock/switch-user.ts` (→ `signInAs`).
+- 3.1 lookup / new request, 3.3 activity update + reassignment UI (P3a `assignActivityAction` is ready), 3.4 history tab, 3.6 mutation failure states.
+- "Confirm discharge" button on a ready case (P4 4.4). The sheet says "the discharge desk confirms it" and offers no dead button.
+- Mock clock is fixed at 11:00 IST. Real data needs server time.
+
+## Proposed notebook updates (for the merging session)
+- **Q-24:** resolved for P3 by the direction above. Next step: rewrite `docs/03-SYSTEM/DESIGN-SYSTEM.md` §0/§2 from this file (BUILD-PLAN 3.0).
+- **BUILD-PLAN:** 3.2 and 3.5 "UI done on mock data". Don't tick them until they are wired to real reads.
+- **DECISIONS (proposed):**
+  - D-30: Atkinson Hyperlegible Next, one family, slashed zero accepted.
+  - D-31: "Why not ready" rendered as a sign-off sheet grouped by policy requirement. Grouping is display only; unmet ⇔ an engine reason.
+  - D-32: inline SVG icons instead of `lucide-react` (avoids a lockfile change during parallel work).
+- **CURRENT-STATE:** dashboard and case view exist on **mock** data (engine-computed). There is no real read path yet.
+- **CHANGELOG:** first screens, a role dashboard and a case view with discharge sign-off.
+- **OPEN-QUESTIONS:**
+  - (new) Should staff see overdue counts for other departments, or only their own? The dashboard currently shows every department's to every role (FR-13 says "authorized users").
+  - (new) What does a requested case wait on? The UI says "Not started by any department". The engine attributes the not-evaluable reason to Administration.

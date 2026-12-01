@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/*
+ * CareFlow tokens (P3b). Direction: docs/05-SESSIONS/parallel/ui.md (replaces the NiryatIQ placeholder, Q-24).
+ * Ward-wall sage background, bed-linen surfaces, ballpoint-blue accent used only for signatures,
+ * the one primary action and the focus ring. Status colour is never the only signal (PRD §12, B-07).
+ */
+:root {
+  --bg: #ecf0ee;
+  --surface: #ffffff;
+  --surface-2: #e2e8e5;
+  --ink: #14262b;
+  --ink-muted: #4e6066;
+  --hairline: rgb(20 38 43 / 0.1);
+  --hairline-strong: rgb(20 38 43 / 0.22);
+  --accent: #1e52a3;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(30 82 163 / 0.08);
+  --done: #1a7045;
+  --attention: #8f530a;
+  --blocked: #b3261e;
+  --neutral: #4e6066;
+  --done-soft: rgb(26 112 69 / 0.09);
+  --attention-soft: rgb(143 83 10 / 0.1);
+  --blocked-soft: rgb(179 38 30 / 0.08);
+  --neutral-soft: rgb(20 38 43 / 0.06);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1a1d;
+    --surface: #152327;
+    --surface-2: #1c2d32;
+    --ink: #e6eeec;
+    --ink-muted: #9fb1b5;
+    --hairline: rgb(230 238 236 / 0.1);
+    --hairline-strong: rgb(230 238 236 / 0.24);
+    --accent: #8db3f0;
+    --accent-ink: #0f1a1d;
+    --accent-soft: rgb(141 179 240 / 0.1);
+    --done: #5cc493;
+    --attention: #e3a64f;
+    --blocked: #f08277;
+    --neutral: #9fb1b5;
+    --done-soft: rgb(92 196 147 / 0.1);
+    --attention-soft: rgb(227 166 79 / 0.11);
+    --blocked-soft: rgb(240 130 119 / 0.1);
+    --neutral-soft: rgb(230 238 236 / 0.06);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-done: var(--done);
+  --color-attention: var(--attention);
+  --color-blocked: var(--blocked);
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --ease-care: var(--ease);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    accent-color: var(--accent);
+  }
+  ::selection {
+    background: rgb(30 82 163 / 0.18);
+    color: var(--ink);
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Status badge: icon + text, tone is the third signal, never the only one (B-07). */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px 2px 6px;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--tone);
+    background: var(--tone-soft);
+  }
+  .tone-done { --tone: var(--done); --tone-soft: var(--done-soft); }
+  .tone-attention { --tone: var(--attention); --tone-soft: var(--attention-soft); }
+  .tone-blocked { --tone: var(--blocked); --tone-soft: var(--blocked-soft); }
+  .tone-neutral { --tone: var(--neutral); --tone-soft: var(--neutral-soft); }
+  .tone-accent { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+
+  /* The sign-off sheet: the one "paper" element (rule 3 allows one soft shadow). */
+  .sheet {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 14px;
+    box-shadow: 0 1px 0 var(--hairline);
+  }
+  .sign-line {
+    border-bottom: 1px dashed var(--hairline-strong);
+  }
+  .signature {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 600;
+    transition: transform 150ms var(--ease), opacity 150ms var(--ease);
+  }
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+  .btn-primary[aria-disabled="true"] {
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    cursor: not-allowed;
+  }
+
+  .row-link {
+    transition: background-color 150ms var(--ease);
+  }
+  .row-link:hover {
+    background: var(--neutral-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
