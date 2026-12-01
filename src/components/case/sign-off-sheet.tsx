@@ -59,10 +59,20 @@ function Verdict({ sheet, discharged, asOf }: { sheet: Sheet; discharged: { by: 
     );
   }
   if (sheet.notEvaluable) {
+    // The engine's own words first (AC-08.3); the sentence after it only explains what that status means.
+    const explain: Partial<Record<Sheet["status"], string>> = {
+      requested: "No department has started on it yet, so nothing can be signed. Every line below is still open.",
+      draft: "The doctor has not submitted the request yet.",
+      cancelled: sheet.statusReason ? `Reason: ${sheet.statusReason}` : "",
+    };
     return (
-      <p className="mt-2 flex items-start gap-2 text-muted-foreground">
+      <p className="mt-2 flex items-start gap-2">
         <Icon name="inbox" className="mt-0.5" />
-        <span>No department has started on this request yet, so nothing can be signed. Every line below is still open.</span>
+        <span>
+          <span className="font-semibold">{sheet.notEvaluable.message}.</span>{" "}
+          <span className="text-muted-foreground">{explain[sheet.status] ?? "It cannot be checked for checkout in this state."}</span>
+          <span className="mt-1 block text-[13px] text-muted-foreground">Waiting on {DEPARTMENT_LABEL[sheet.notEvaluable.owner]}</span>
+        </span>
       </p>
     );
   }

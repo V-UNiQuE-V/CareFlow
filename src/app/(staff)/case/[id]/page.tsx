@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ActivityLanes, DocumentsPanel, MoneyPanel } from "../../../../components/case/case-detail";
 import { BedTag } from "../../../../components/case/dashboard";
 import { when } from "../../../../components/case/format";
 import { getCaseViewMock } from "../../../../components/case/mock/api";
 import { MOCK_NOW } from "../../../../components/case/mock/data";
+import { getDemoViewerId } from "../../../../components/case/mock/viewer";
 import { buildSignOff } from "../../../../components/case/sign-off";
 import { SignOffSheet } from "../../../../components/case/sign-off-sheet";
 import { CaseStatusBadge } from "../../../../components/ui/badges";
@@ -13,8 +15,9 @@ export const metadata = { title: "Discharge case, CareFlow" };
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const r = await getCaseViewMock(decodeURIComponent(id));
+  const r = await getCaseViewMock(decodeURIComponent(id), await getDemoViewerId());
 
+  if (!r.ok && r.code === "not_found") notFound(); // real 404, with the page in ./not-found.tsx
   if (!r.ok) {
     return (
       <div role="alert" className="mx-auto w-full max-w-[1100px] space-y-3 px-4 py-8 md:px-8">

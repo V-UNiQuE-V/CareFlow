@@ -138,11 +138,7 @@ export function CaseTable({ rows, asOf }: { rows: CaseRow[]; asOf: string }) {
               </td>
               <td className="col-span-2 text-[13px] md:col-span-1 md:px-4 md:py-3">
                 <span className="text-muted-foreground md:hidden">Waiting on </span>
-                {r.case.status === "discharged"
-                  ? "Nobody"
-                  : r.case.status === "requested"
-                    ? "Not started by any department"
-                    : r.waitingOn.map((d) => DEPARTMENT_LABEL[d]).join(", ") || "Nobody"}
+                {r.waitingOn.map((d) => DEPARTMENT_LABEL[d]).join(", ") || "Nobody"}
               </td>
               <td className="col-span-2 md:col-span-1 md:px-4 md:py-3">
                 <span className="text-[13px] text-muted-foreground md:hidden">Expected out </span>

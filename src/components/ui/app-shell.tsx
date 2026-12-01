@@ -96,7 +96,7 @@ export function AppShell({ viewer, people, cases, asOf, children }: Props) {
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle className="size-8" />
             <span className="hidden items-center gap-2 rounded-md border border-hairline px-2.5 py-1 font-mono text-[12px] text-muted-foreground sm:inline-flex">
-              <span className="size-1.5 rounded-full bg-[var(--good)]" /> Checked {asOf} IST
+              <span className="size-1.5 rounded-full bg-muted-foreground/60" aria-hidden="true" /> Demo clock {asOf} IST
             </span>
           </div>
         </header>

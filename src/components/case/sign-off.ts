@@ -3,7 +3,7 @@
  * a line is unmet exactly when the engine returned a reason with that requirement id (AC-08.4).
  * It only adds who signed the lines the engine considers met.
  */
-import { DEFAULT_POLICY, type Department, type UnmetReason } from "../../lib/workflow";
+import { DEFAULT_POLICY, type CaseStatus, type Department, type UnmetReason } from "../../lib/workflow";
 import type { CaseView, Stamp } from "./mock/contract";
 
 export interface SignOffLine {
@@ -23,6 +23,8 @@ export interface SignOffLine {
 
 export interface SignOffSheet {
   ready: boolean;
+  status: CaseStatus;
+  statusReason: string | null;
   /** Blocked or rejected activities: the case is on hold until each is resolved. */
   holds: UnmetReason[];
   /** Set when the case cannot be judged at all (requested, discharged, cancelled). */
@@ -39,10 +41,6 @@ const LABEL: Record<string, string> = {
   patient_instructions_approved: "Patient instructions approved",
   mandatory_activities_closed: "Department tasks closed",
 };
-
-function latest(stamps: (Stamp | null | undefined)[]): Stamp | null {
-  return stamps.filter((s): s is Stamp => !!s).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
-}
 
 function signer(v: CaseView, requirementId: string): { signed: Stamp | null; note: string | null } {
   const act = (kind: string) => v.activities.find((a) => a.kind === kind);
@@ -65,10 +63,28 @@ function signer(v: CaseView, requirementId: string): { signed: Stamp | null; not
       return c?.status === "not_applicable" ? na : { signed: c?.decided ?? null, note: null };
     }
     case "mandatory_activities_closed":
-      return { signed: latest(v.activities.map((a) => a.completed)), note: null };
+      // Nobody signs this line: each task carries its own completion stamp in the task list.
+      return { signed: null, note: "Every department task is closed" };
     default:
       return { signed: null, note: null };
   }
+}
+
+const CLOSED = new Set(["completed", "not_applicable"]);
+
+/**
+ * Who an unmet line waits on. Engine reasons name their owner; when the engine gave none (a case it cannot judge
+ * yet, e.g. just requested), fall back to policy data: for "tasks closed" the owners of the open tasks it covers,
+ * otherwise the requirement's own owner.
+ */
+function waitingOnFor(v: CaseView, req: (typeof DEFAULT_POLICY.requirements)[number], mine: UnmetReason[]): Department[] {
+  if (mine.length) return [...new Set(mine.map((r) => r.owner))];
+  if (req.check.type === "mandatory_activities_closed") {
+    const except = new Set<string>(req.check.except);
+    const owners = v.activities.filter((a) => !except.has(a.kind) && !CLOSED.has(a.status)).map((a) => a.ownerDepartment);
+    if (owners.length) return [...new Set(owners)];
+  }
+  return [req.owner];
 }
 
 export function buildSignOff(v: CaseView): SignOffSheet {
@@ -88,8 +104,8 @@ export function buildSignOff(v: CaseView): SignOffSheet {
       met,
       ...(met ? signer(v, req.id) : { signed: null, note: null }),
       reasons: mine,
-      waitingOn: met ? [] : [...new Set(mine.length ? mine.map((r) => r.owner) : [req.owner])],
+      waitingOn: met ? [] : waitingOnFor(v, req, mine),
     };
   });
-  return { ready, holds, notEvaluable: historical ? null : notEvaluable, lines, missingCount: lines.filter((l) => !l.met).length + holds.length };
+  return { ready, status: v.case.status, statusReason: v.case.statusReason, holds, notEvaluable: historical ? null : notEvaluable, lines, missingCount: lines.filter((l) => !l.met).length + holds.length };
 }

@@ -11,7 +11,7 @@ import { mockCases } from "../mock/data";
 import { buildSignOff } from "../sign-off";
 
 async function view(id: string) {
-  const r = await getCaseViewMock(id);
+  const r = await getCaseViewMock(id, "u-admin-sen");
   if (!r.ok) throw new Error(r.message);
   return r.data;
 }
@@ -43,7 +43,7 @@ describe("mock cases are legal engine histories (AC-08.4)", () => {
   });
 
   it("unknown case is a typed not_found failure, not an empty page", async () => {
-    const r = await getCaseViewMock("CF-NOPE");
+    const r = await getCaseViewMock("CF-NOPE", "u-admin-sen");
     expect(r).toMatchObject({ ok: false, code: "not_found" });
   });
 });
@@ -81,10 +81,31 @@ describe("why not ready (AC-08.3)", () => {
     for (const l of sheet.lines) expect(l.signed?.by ?? l.note).toBeTruthy();
   });
 
+  it("a requested case's open-tasks line waits on the departments that own those tasks, not on Administration", async () => {
+    const sheet = buildSignOff(await view("CF-2026-0139"));
+    const tasks = sheet.lines.find((l) => l.id === "mandatory_activities_closed")!;
+    expect(tasks.waitingOn).toEqual(["nursing", "billing"]);
+  });
+
   it("a requested case says it cannot be judged yet rather than inventing gaps", async () => {
     const sheet = buildSignOff(await view("CF-2026-0139"));
     expect(sheet.notEvaluable?.message).toBe("Case is requested");
     expect(sheet.lines.every((l) => !l.met)).toBe(true);
+  });
+});
+
+describe("deny by default (FR-01, AC-09.4)", () => {
+  it("nobody signed in, or an unknown id, cannot read a case, and cannot tell whether it exists", async () => {
+    for (const id of [null, undefined, "", "garbage", "p-001"]) {
+      expect(await getCaseViewMock("CF-DEMO-001", id)).toMatchObject({ ok: false, code: "forbidden" });
+      expect(await getCaseViewMock("CF-NOPE", id)).toMatchObject({ ok: false, code: "forbidden" });
+    }
+  });
+
+  it("every staff member can read a case; the role check is the permissions matrix", async () => {
+    for (const uid of ["u-nurse-das", "u-bill-rao", "u-doc-mehta", "u-admin-sen"]) {
+      expect(await getCaseViewMock("CF-DEMO-001", uid)).toMatchObject({ ok: true });
+    }
   });
 });
 
@@ -142,7 +163,29 @@ describe("role dashboards (FR-13)", () => {
     expect(item?.aiDraft).toEqual({ document: "Patient discharge instructions", versionNo: 1 });
   });
 
-  it("a patient cannot load the staff dashboard", async () => {
-    expect(await getDashboardMock("p-001")).toMatchObject({ ok: false, code: "forbidden" });
+  it("an unknown or non-staff id gets a typed forbidden failure, not a dashboard", async () => {
+    for (const id of ["p-001", "garbage", "", null, undefined]) expect(await getDashboardMock(id)).toMatchObject({ ok: false, code: "forbidden" });
+  });
+
+  it("tasks with a due time come before tasks without one, earliest first (after overdue)", async () => {
+    for (const uid of ["u-nurse-das", "u-bill-rao", "u-doc-mehta", "u-admin-sen"]) {
+      const r = await getDashboardMock(uid);
+      if (!r.ok) throw new Error(r.message);
+      const rest = r.data.myWork.filter((w) => !w.activity.overdue).map((w) => w.activity.dueAt);
+      const firstMissing = rest.indexOf(null);
+      if (firstMissing >= 0) expect(rest.slice(firstMissing).every((d) => d === null)).toBe(true);
+      const dated = rest.filter((d): d is string => d !== null);
+      expect(dated).toEqual([...dated].sort());
+    }
+  });
+
+  it('"Waiting on <my department>" lists exactly the cases that have a task in my queue', async () => {
+    for (const uid of ["u-nurse-das", "u-bill-rao", "u-doc-mehta", "u-admin-sen"]) {
+      const r = await getDashboardMock(uid);
+      if (!r.ok) throw new Error(r.message);
+      const waiting = new Set(r.data.cases.waiting.map((c) => c.case.id));
+      const queued = new Set(r.data.myWork.map((w) => w.caseId));
+      expect(waiting).toEqual(queued);
+    }
   });
 });

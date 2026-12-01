@@ -154,8 +154,8 @@ export function MoneyPanel({ view }: { view: CaseView }) {
             </div>
           ))}
           <div className="flex justify-between gap-4 py-2">
-            <dt className="font-semibold">Still to pay</dt>
-            <dd className="font-mono font-semibold tabular">{formatInr(Math.max(0, m.outstandingMinor))}</dd>
+            <dt className="font-semibold">{m.outstandingMinor < 0 ? "Credit due to the patient" : "Still to pay"}</dt>
+            <dd className="font-mono font-semibold tabular">{formatInr(Math.abs(m.outstandingMinor))}</dd>
           </div>
         </dl>
         {m.unverifiedMinor > 0 ? (
