@@ -1,0 +1,92 @@
+"use server";
+/**
+ * Next.js server actions for P3a. Each one only resolves the signed-in user from the session cookie and calls the
+ * framework-free core function, which does permission → engine → audited write. Never trust a user id from the client.
+ * Every action returns ActionResult (src/server/result.ts): show `message` on `ok: false` and keep the user's input.
+ */
+import { getDb } from "../db/client";
+import { getCurrentUser } from "../lib/auth/session";
+import type { ActionResult } from "./result";
+import * as assignment from "./assignment";
+import * as billing from "./billing";
+import * as docs from "./documents";
+import * as notifications from "./notifications";
+import * as nursing from "./nursing";
+
+type Core<I, O> = (db: ReturnType<typeof getDb>, actorId: string, input: I) => Promise<ActionResult<O>>;
+
+async function asUser<I, O>(fn: Core<I, O>, input: I): Promise<ActionResult<O>> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, code: "forbidden", message: "You are not signed in." };
+  return fn(getDb(), user.id, input);
+}
+
+// ── Doctor documents (FR-05) ──
+export async function saveDocumentDraftAction(input: docs.SaveDraftInput) {
+  return asUser(docs.saveDocumentDraft, input);
+}
+export async function approveDocumentAction(input: { caseId: string; versionId: string; note?: string }) {
+  return asUser(docs.approveDocumentVersion, input);
+}
+export async function rejectDocumentAction(input: { caseId: string; versionId: string; reason: string }) {
+  return asUser(docs.rejectDocumentVersion, input);
+}
+export async function listCaseDocumentsAction(caseId: string) {
+  return asUser(docs.listCaseDocuments, caseId);
+}
+
+// ── Nursing (FR-06) ──
+export async function updateChecklistItemAction(input: nursing.UpdateItemInput) {
+  return asUser(nursing.updateChecklistItem, input);
+}
+export async function submitNursingClearanceAction(input: { caseId: string }) {
+  return asUser(nursing.submitNursingClearance, input);
+}
+export async function revokeNursingClearanceAction(input: { caseId: string; reason: string }) {
+  return asUser(nursing.revokeNursingClearance, input);
+}
+export async function getNursingChecklistAction(caseId: string) {
+  return asUser(nursing.getNursingChecklist, caseId);
+}
+
+// ── Billing (FR-07) ──
+export async function recordChargeAction(input: { caseId: string; description: string; amountMinor: number }) {
+  return asUser(billing.recordCharge, input);
+}
+export async function recordAdjustmentAction(input: { caseId: string; amountMinor: number; reason: string }) {
+  return asUser(billing.recordAdjustment, input);
+}
+export async function recordPaymentAction(input: { caseId: string; amountMinor: number; method: string; reference?: string }) {
+  return asUser(billing.recordPayment, input);
+}
+export async function verifyPaymentAction(input: { caseId: string; paymentId: string; verdict: "verified" | "rejected"; reason?: string }) {
+  return asUser(billing.verifyPayment, input);
+}
+export async function updateInsuranceAction(input: Parameters<typeof billing.updateInsurance>[2]) {
+  return asUser(billing.updateInsurance, input);
+}
+export async function markBillPreparedAction(input: { caseId: string }) {
+  return asUser(billing.markBillPrepared, input);
+}
+export async function grantFinancialClearanceAction(input: { caseId: string }) {
+  return asUser(billing.grantFinancialClearance, input);
+}
+export async function revokeFinancialClearanceAction(input: { caseId: string; reason: string }) {
+  return asUser(billing.revokeFinancialClearance, input);
+}
+export async function getBillingAction(caseId: string) {
+  return asUser(billing.getBilling, caseId);
+}
+
+// ── Reassignment (FR-04) ──
+export async function assignActivityAction(input: assignment.AssignInput) {
+  return asUser(assignment.assignActivity, input);
+}
+
+// ── Notifications (FR-10) ──
+export async function listNotificationsAction(opts: { unreadOnly?: boolean; limit?: number } = {}) {
+  return asUser(notifications.listNotifications, opts);
+}
+export async function markNotificationsReadAction(keys: string[]) {
+  return asUser(notifications.markNotificationsRead, keys);
+}

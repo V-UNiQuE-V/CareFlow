@@ -1,0 +1,226 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * CareFlow on the NiryatIQ framework (owner request, 1 Dec): shadcn base-nova on @base-ui/react, zinc neutrals,
+ * near-black primary, Allo body, Instrument Serif headlines, IBM Plex Mono for codes and times.
+ * Status colour is never the only signal: every status also has an icon and words (PRD §12, B-07).
+ */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --ink: #09090b;
+  --ink-muted: #5f6068;
+  --hairline: rgb(9 9 11 / 0.07);
+  --hairline-strong: rgb(9 9 11 / 0.13);
+  --brand: #09090b;
+  --brand-hover: #27272a;
+  --brand-ink: #ffffff;
+  --brand-soft: rgb(9 9 11 / 0.05);
+  --good: #0f7b4b;
+  --good-soft: rgb(15 123 75 / 0.09);
+  --warn: #92560a;
+  --warn-soft: rgb(180 110 20 / 0.1);
+  --risk: #c2261b;
+  --risk-soft: rgb(194 38 27 / 0.07);
+  --stamp: #1f47b8;
+  --stamp-soft: rgb(31 71 184 / 0.07);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* shadcn contract */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--risk);
+  --border: var(--hairline-strong);
+  --input: var(--hairline-strong);
+  --ring: var(--ink);
+  --radius: 0.625rem;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b0b0c;
+  --surface: #121214;
+  --surface-2: #1a1a1d;
+  --ink: #ededef;
+  --ink-muted: #a1a1aa;
+  --hairline: rgb(237 237 239 / 0.08);
+  --hairline-strong: rgb(237 237 239 / 0.14);
+  --brand: #ededef;
+  --brand-hover: #ffffff;
+  --brand-ink: #0b0b0c;
+  --brand-soft: rgb(237 237 239 / 0.06);
+  --good: #3fd08f;
+  --good-soft: rgb(63 208 143 / 0.12);
+  --warn: #f0b44a;
+  --warn-soft: rgb(240 180 74 / 0.12);
+  --risk: #f4766a;
+  --risk-soft: rgb(244 118 106 / 0.12);
+  --stamp: #9bb2f4;
+  --stamp-soft: rgb(155 178 244 / 0.1);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted-ink: var(--ink-muted);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-brand: var(--brand);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-risk: var(--risk);
+  --color-risk-soft: var(--risk-soft);
+  --color-stamp: var(--stamp);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-allo), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --ease-out-soft: var(--ease);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    background: var(--bg);
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    font-variation-settings: "ROND" 12;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    accent-color: var(--brand);
+  }
+  ::selection {
+    background: var(--stamp-soft);
+    color: var(--ink);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial serif for page and section headlines. */
+.font-display,
+h1.display,
+h2.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+
+/* Status pill: icon + words; tone is the third, redundant signal (B-07). */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px 0 6px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--tone);
+  background: var(--tone-soft);
+}
+.tone-done { --tone: var(--good); --tone-soft: var(--good-soft); }
+.tone-attention { --tone: var(--warn); --tone-soft: var(--warn-soft); }
+.tone-blocked { --tone: var(--risk); --tone-soft: var(--risk-soft); }
+.tone-neutral { --tone: var(--ink-muted); --tone-soft: var(--brand-soft); }
+.tone-accent { --tone: var(--stamp); --tone-soft: var(--stamp-soft); }
+
+/* Sign-off sheet: the one paper document on the desk (like NiryatIQ's readiness pack). */
+.sign-line {
+  border-bottom: 1px dashed var(--hairline-strong);
+}
+.signature {
+  color: var(--stamp);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.08em;
+}
+
+/* Mobile app drawer slides in from the left. */
+@keyframes drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.drawer-in { animation: drawer-in 0.26s var(--ease); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.fade-in { animation: fade-in 0.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
