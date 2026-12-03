@@ -58,5 +58,10 @@ All 12 rules come from PRD §10.3 `[CONFIRMED]`. The PRD does not define them pr
 | Q-37 | Should staff see overdue counts for *other* departments? (FR-13 says "authorized users") | Dashboard | Yes, every staff role sees all departments' delays | Open |
 | Q-38 | Who owns a newly requested case before any department starts? | "Waiting on" wording | The engine attributes "Case is requested" to Administration; the dashboard lists the departments with open tasks | Open |
 | Q-39 | When a discharged case is reopened, does the admission go back to active? | Bed / census reports | `[ASSUMED]` Yes: reopen clears the case's discharge stamp and sets the admission to active; the audit log keeps the earlier discharge (D-34) | Open |
+| Q-40 | Is the AI claim-guard phrase list enough, or should the hospital review/extend it (other languages, more phrasings)? (`src/lib/llm/guards.ts`) | AI safety (B-01…B-03) | `[ASSUMED]` English phrase list + negation check; a rejected draft falls back to manual | Open |
+| Q-41 | What may the patient/attendant see: bill amounts, why a step is waiting, who is responsible? (FR-09 lists progress, approved documents and instructions) | Privacy, patient trust | `[ASSUMED]` steps + approved documents + approver name only; no money or reasons | Open |
+| Q-42 | When a doctor edits an AI draft, is the result still "AI-assisted" on the official document? | Medico-legal labelling (AC-05.2) | `[ASSUMED]` the doctor's revision is `manual`; the AI version stays in history (D-41) | Open |
+| Q-43 | May a doctor approve a document that still contains `[missing]` markers? | Safety of official documents | `[ASSUMED]` yes (the doctor is responsible); the draft screen lists the gaps next to Approve. No block built | Open |
+| Q-44 | Is sending synthetic demo data to Groq / OpenRouter (not only Anthropic) acceptable for recording and demos? (§9.6, B-08, Q-22) | Privacy | `[ASSUMED]` yes, synthetic data only; real data never | Open |
 
 Counts (1 Dec, end of P4): 32 open · 32 with an `[ASSUMED]` default · Q-13, Q-24, Q-27…Q-31 answered.

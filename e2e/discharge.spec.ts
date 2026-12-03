@@ -70,17 +70,18 @@ test.describe.serial("Discharge of CF-DEMO-001", () => {
     ]) {
       await page.goto(`${CASE}/documents?doc=${kind}`);
       await page.getByLabel(label, { exact: true }).fill(`Synthetic ${label.toLowerCase()} for the e2e run.`);
-      await page.getByRole("button", { name: "Save as draft version 1" }).click();
-      await saved(page, "Saved as version 1");
-      await page.getByRole("button", { name: "Approve version 1 as official" }).click();
-      await saved(page, "Version 1 approved");
+      // Version numbers are not fixed: Sc-F (00-sc-f-ai-review.spec.ts) may already have rejected an AI draft as version 1.
+      await page.getByRole("button", { name: /^Save as draft version \d+$/ }).click();
+      await saved(page, /Saved as version \d+/);
+      await page.getByRole("button", { name: /^Approve version \d+ as official$/ }).click();
+      await saved(page, /Version \d+ approved/);
       await expect(section(page, "official")).toContainText("approved by");
     }
 
     // Nurse: every checklist item done, clearance NOT submitted yet.
     await as(page, NURSE);
     await page.goto(`${CASE}/nursing`);
-    const markDone = page.getByRole("button", { name: /^Mark ".*" done$/ });
+    const markDone = page.getByRole("button", { name: /^Mark done: / });
     for (let left = await markDone.count(); left > 0; left--) {
       await markDone.first().click();
       await expect(markDone).toHaveCount(left - 1);

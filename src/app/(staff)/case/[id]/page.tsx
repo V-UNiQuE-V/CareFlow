@@ -10,7 +10,9 @@ import { CaseStatusBadge } from "../../../../components/ui/badges";
 import { Icon } from "../../../../components/ui/icons";
 import { ActivityControls } from "../../../../components/case/activity-controls";
 import { activityOptions } from "../../../../components/case/activity-options";
+import { AiSummary } from "../../../../components/assist/ai-summary";
 import { getCurrentUser } from "../../../../lib/auth/session";
+import { aiAvailability } from "../../../../lib/llm";
 import { getCaseViewAction, listStaffAction } from "../../../../server/actions";
 
 export const metadata = { title: "Discharge case, CareFlow" };
@@ -72,6 +74,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           </div>
         </div>
         <div className="min-w-0 space-y-10 lg:order-1 lg:col-span-7">
+          <AiSummary caseId={v.case.id} topic="coordination" title="Case summary" ai={aiAvailability()} />
           <ActivityLanes
             view={v}
             asOf={asOf}

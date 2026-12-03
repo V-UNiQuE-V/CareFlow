@@ -82,24 +82,24 @@ flowchart LR
 ## P5 AI assist, notifications, patient view
 **Paths owned:** `src/lib/llm/**`, `fixtures/llm/**`, `src/lib/notify/**`, `src/app/(patient)/**`, `src/components/assist/**`
 **FRs:** FR-05 (AI), FR-09, FR-10, §9 · **Scenarios:** E, F
-- [ ] 5.1 Load `claude-api` skill; `src/lib/llm` with `LLM_MODE` (D-06); no imports from `src/lib/workflow` write paths
-- [ ] 5.2 Discharge-summary draft (marked AI-assisted, missing fields listed, status draft) — Sc-F
-- [ ] 5.3 Case status summary for staff; plain-language patient explanation from **approved** content only
-- [ ] 5.4 In-app notifications with dedupe (D-09). **Logic + server done** (P3a, D-28, `fr-10-rules.test.ts`). Bell UI pending
-- [ ] 5.5 Patient view via access link: read-only, own case only (Q-14)
-- [ ] 5.6 `LLM_MODE=off` run: full workflow completes (Sc-E)
-- [ ] 5.7 Record fixtures (owner-approved step)
+- [x] 5.1 Load `claude-api` skill; `src/lib/llm` with `LLM_MODE` (D-06); no imports from `src/lib/workflow` write paths. Done 2 Dec (D-39): `b-boundaries.test.ts`, `sc-e-ai-off.test.ts`
+- [x] 5.2 Discharge-summary draft (marked AI-assisted, missing fields listed, status draft) — Sc-F. Done 2 Dec: `lib/llm`, `server/assist.ts`, 'Draft with AI' on Documents, migration 0002 (`missing_fields`); `sc-f-discharge-draft.test.ts`, `p5-assist.test.ts`. Fixture mode only
+- [x] 5.3 Case status summary for staff; plain-language patient explanation from **approved** content only. Done 2 Dec: on-demand panels on Overview (coordination), Nursing and Billing; patient explanation on the patient page; `fr-07-08-09-summaries.test.ts`, `p5-assist.test.ts`, `fr-09-patient-view.test.ts`. Fixture mode only
+- [x] 5.4 In-app notifications with dedupe (D-09). Logic + server (P3a, D-28, `fr-10-rules.test.ts`); bell in the header done 2 Dec (`components/ui/notification-bell.tsx`, screens `docs/screens/p5/*_bell.png`). No unit/e2e test drives the bell itself yet
+- [x] 5.5 Patient view via access link: read-only, own case only (Q-14). Done 2 Dec: `/p/[token]`, `server/patient.ts`, `fr-09-patient-view.test.ts`, e2e check in `sc-e-ai-off.spec.ts`
+- [x] 5.6 `LLM_MODE=off` run: full workflow completes (Sc-E). `pnpm e2e:ai-off` runs all e2e specs + `sc-e-ai-off.spec.ts` with AI off: 9/9 pass (2 Dec)
+- [x] 5.7 (partial, 2 Dec) Record fixtures (owner-approved step). **Run on Groq `openai/gpt-oss-20b`: 4/5 features recorded (Groq + OpenRouter Nemotron); coordination stays hand-written, as no model passed the blocker-count guard. Adapter now falls back strict schema → loose → schema-in-prompt, backs off on 429, strips code fences.** **Owner approved 2 Dec via Groq (D-44).** Tooling done (`pnpm record:fixtures -- --yes`, `d-44-provider.test.ts`). **Blocked: no provider key available to the agent** (no `.env`, none in the shell). Not yet run
 
 ## P6 Validation + handoff
 **Paths owned:** `e2e/**`, `README.md`, `docs/**`, `docs/screens/**`
 **Scenarios:** A–H all
-- [ ] 6.1 One Playwright spec per scenario A–H, + axe on every route, desktop + mobile
-- [ ] 6.2 Non-colour status check (B-07), failure-state check (B-06)
-- [ ] 6.3 Synthetic demo case `CF-DEMO-001` matching PRD §7 table
-- [ ] 6.4 Limitations section (not clinically validated, §13.5)
+- [x] 6.1 One Playwright spec per scenario A–H, + axe on every route, desktop + mobile. A, B, C, D, H: `discharge.spec.ts`; E: `sc-e-ai-off.spec.ts`; F: `00-sc-f-ai-review.spec.ts`; G: `p3-flows.spec.ts` (history). axe: `zz-a11y.spec.ts` (all routes, 2 sizes, patient page). Found and fixed WCAG 2.5.3 label mismatch on nursing buttons
+- [x] 6.2 Non-colour status check (B-07: every `.status` pill has text and an icon, `zz-a11y.spec.ts`), failure-state check (B-06: `p3-flows.spec.ts` refused reassign/block keep the input)
+- [x] 6.3 Synthetic demo case `CF-DEMO-001` matches the PRD §7 table: the same 8 activities and responsible groups (`p6-demo-case.test.ts`). Patient/admission labels differ (Meera Nair, ADM-2026-1127, not "Demonstration Patient A", DEMO-ADM-001) because §7 says "illustrative only" [DECISION D-45]. The seed starts at the beginning of the journey; the table's statuses are an end-state example
+- [x] 6.4 Limitations section (not clinically validated, §13.5): `README.md`
 - [ ] 6.5 Run `handoff` skill; HANDOFF.md filled
 
 ## Next 3
-1. P5: AI drafting assist, notifications bell, patient view.
+1. Owner: approve (or not) recording real AI fixtures (5.7), then P6 (one e2e spec per scenario A–H, axe, demo case).
 2. Owner answers Q-34 (four-eyes payment verify) and skims Q-32…Q-39.
-3. Commit P3 + P4 (not committed yet).
+3. Commit P3 + P4 + P5 (nothing from 1–2 Dec is committed yet).

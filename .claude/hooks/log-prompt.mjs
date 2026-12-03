@@ -15,6 +15,15 @@ try {
   process.exit(0);
 }
 
+// Opt-out: sessions listed (8-char id prefix, one per line) in .claude/state/untracked-sessions are not logged.
+{
+  const sid = String(input.session_id || "").slice(0, 8);
+  try {
+    const list = fs.readFileSync(path.join(root, ".claude", "state", "untracked-sessions"), "utf8").split(/\s+/);
+    if (sid && list.includes(sid)) process.exit(0);
+  } catch {}
+}
+
 const prompt = String(input.prompt || '').trim();
 if (!prompt) process.exit(0);
 

@@ -1,4 +1,6 @@
+import { AiSummary } from "../../../../../components/assist/ai-summary";
 import { CaseReadError, CaseSubpage } from "../../../../../components/case/case-subpage";
+import { aiAvailability } from "../../../../../lib/llm";
 import { ClearanceBlock } from "../../../../../components/case/clearance-block";
 import { getBillingAction } from "../../../../../server/actions";
 import { loadCasePage } from "../load";
@@ -58,6 +60,7 @@ export default async function BillingPage({ params }: { params: Promise<{ id: st
         </div>
         <div className="min-w-0 space-y-10 lg:col-span-5">
           <BillSummary balance={b.balance} />
+          <AiSummary caseId={caseId} topic="billing" title="The bill in plain words" ai={aiAvailability()} />
           <BillPrepared caseId={caseId} status={prep?.status ?? "not_started"} completed={prep?.completed ?? null} asOf={asOf} canMark={isBilling} hasCharges={b.charges.length > 0} />
           <ClearanceBlock caseId={caseId} clearance={clearance} asOf={asOf} canAct={can("financial_clearance.grant")} blockers={b.clearanceCheck.reasons.map((x) => x.message)} />
           <InsuranceSection caseId={caseId} insurance={{ status: b.insurance.status, payer: b.insurance.payer, note: b.insurance.note }} canEdit={can("insurance.update")} />

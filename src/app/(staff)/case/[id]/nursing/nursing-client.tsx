@@ -83,11 +83,11 @@ function ItemRow({ caseId, item, asOf, editable }: { caseId: string; item: Row; 
       {editable && !open ? (
         <div className="flex flex-wrap gap-2">
           {pending ? (
-            <Button size="sm" variant="outline" disabled={act.pending} onClick={() => save("completed")} aria-label={`Mark "${item.title}" done`}>
+            <Button size="sm" variant="outline" disabled={act.pending} onClick={() => save("completed")} aria-label={`Mark done: ${item.title}`}>
               {act.pending ? "Saving…" : "Mark done"}
             </Button>
           ) : null}
-          <Button size="sm" variant="ghost" disabled={act.pending} onClick={() => setOpen(true)} aria-label={pending ? `Other outcome for "${item.title}"` : `Correct "${item.title}"`}>
+          <Button size="sm" variant="ghost" disabled={act.pending} onClick={() => setOpen(true)} aria-label={pending ? `Not applicable or cannot complete: ${item.title}` : `Correct this: ${item.title}`}>
             {pending ? "Not applicable or cannot complete…" : "Correct this…"}
           </Button>
         </div>

@@ -1,4 +1,6 @@
+import { AiSummary } from "../../../../../components/assist/ai-summary";
 import { CaseReadError, CaseSubpage } from "../../../../../components/case/case-subpage";
+import { aiAvailability } from "../../../../../lib/llm";
 import { getNursingChecklistAction } from "../../../../../server/actions";
 import { loadCasePage } from "../load";
 import { NursingChecklist, NursingClearance } from "./nursing-client";
@@ -39,7 +41,7 @@ export default async function NursingPage({ params }: { params: Promise<{ id: st
             lockedReason={!canUpdate ? "Only a nurse can update the checklist." : cleared ? "Nursing clearance is submitted. Revoke it with a reason to change the checklist." : checklistNa ? "The checklist is marked not applicable for this case." : null}
           />
         </div>
-        <div className="min-w-0 lg:col-span-5">
+        <div className="min-w-0 space-y-10 lg:col-span-5">
           <NursingClearance
             caseId={view.case.id}
             clearance={clearance}
@@ -47,6 +49,7 @@ export default async function NursingPage({ params }: { params: Promise<{ id: st
             open={items.filter((i) => i.status !== "completed" && i.status !== "not_applicable").map((i) => i.title)}
             canSubmit={can("nursing_clearance.submit")}
           />
+          <AiSummary caseId={view.case.id} topic="nursing" title="What nursing still has to do" ai={aiAvailability()} />
         </div>
       </div>
     </CaseSubpage>

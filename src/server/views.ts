@@ -106,8 +106,7 @@ export async function loadCaseView(q: Queryable, caseId: string, now: string, na
           author: names.get(v.authorId) ?? v.authorId,
           createdAt: v.createdAt,
           decided: v.status === "approved" || v.status === "rejected" ? stamp(names, v.reviewedById, v.reviewedAt) : null,
-          // Not stored yet: AI drafting (P4) records what it could not fill in.
-          missingFields: [],
+          missingFields: v.missingFields ?? [],
         })),
     })),
     clearances: clrRows.map((c) => ({

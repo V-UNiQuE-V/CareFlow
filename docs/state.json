@@ -1,12 +1,12 @@
 {
   "project_name": "CareFlow",
   "onboarded": true,
-  "stage": "building: P3 + P4 done (200 unit tests, e2e 7/7); P5 next",
-  "current_focus": "P5: AI drafting assist (fixture mode), notifications bell, patient view",
-  "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)?",
-  "open_questions": 32,
-  "assumptions": 32,
+  "stage": "building: P5 done except 5.7 (AI, bell, patient view; 246 unit tests, e2e 7/7 and 9/9 AI-off); P6 next",
+  "current_focus": "5.7 done (3/5 recorded via Groq); next P6",
+  "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)? Also Q-41…Q-43 (patient visibility, AI label, approve with [missing])",
+  "open_questions": 37,
+  "assumptions": 37,
   "handoff_ready": false,
-  "last_session": "2026-12-01",
-  "last_updated": "2026-12-01"
+  "last_session": "2026-12-02",
+  "last_updated": "2026-12-02"
 }

@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { ClipboardCheck, LayoutDashboard, Menu, Search, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signInAsAction } from "../../server/actions";
+import { NotificationBell, type BellItem } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 
 export interface ShellCase {
@@ -31,6 +32,8 @@ interface Props {
   people: ShellViewer[];
   cases: ShellCase[];
   asOf: string;
+  /** FR-10 feed for the signed-in user; null when it could not be read (the bell is then hidden, never faked). */
+  notifications: { unread: number; items: BellItem[] } | null;
   children: React.ReactNode;
 }
 
@@ -41,7 +44,7 @@ function titleFor(path: string, cases: ShellCase[]): string {
   return "Dashboard";
 }
 
-export function AppShell({ viewer, people, cases, asOf, children }: Props) {
+export function AppShell({ viewer, people, cases, asOf, notifications, children }: Props) {
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -95,6 +98,7 @@ export function AppShell({ viewer, people, cases, asOf, children }: Props) {
             <span className="truncate font-medium">{title}</span>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            {notifications ? <NotificationBell unread={notifications.unread} items={notifications.items} /> : null}
             <ThemeToggle className="size-8" />
             <span className="hidden items-center gap-2 rounded-md border border-hairline px-2.5 py-1 font-mono text-[12px] text-muted-foreground sm:inline-flex">
               <span className="size-1.5 rounded-full bg-muted-foreground/60" aria-hidden="true" /> As of {asOf} IST

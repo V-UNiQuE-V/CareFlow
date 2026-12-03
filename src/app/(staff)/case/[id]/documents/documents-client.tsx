@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { ActionNotice, Field, FIELD, useCaseAction } from "../../../../../components/case/action-ui";
 import { when } from "../../../../../components/case/format";
+import { AiDraftRequest, type AiAvailability } from "../../../../../components/assist/ai-draft-request";
+import { MissingList } from "../../../../../components/assist/missing-list";
 import { ActivityStatusBadge, AiDraftLabel } from "../../../../../components/ui/badges";
 import { Button } from "../../../../../components/ui/button";
 import type { DocumentKind } from "../../../../../lib/workflow";
@@ -19,6 +21,8 @@ export interface VersionRow {
   reviewedBy: string | null;
   reviewedAt: string | null;
   reviewNote: string | null;
+  /** AI drafts only (Sc-F, AC-05.5). */
+  missingFields: string[];
 }
 
 const STATUS_WORDS: Record<VersionRow["status"], string> = {
@@ -71,8 +75,10 @@ export function DocumentWorkspace(props: {
   canWrite: boolean;
   canApprove: boolean;
   canReject: boolean;
+  /** Offered for the discharge summary only (BUILD-PLAN 5.2). */
+  ai: AiAvailability | null;
 }) {
-  const { caseId, kind, title, versions, asOf, canWrite, canApprove, canReject } = props;
+  const { caseId, kind, title, versions, asOf, canWrite, canApprove, canReject, ai } = props;
   const latest = versions[0];
   const draft = versions.find((v) => v.status === "draft") ?? null;
   const official = versions.find((v) => v.status === "approved") ?? null;
@@ -82,7 +88,8 @@ export function DocumentWorkspace(props: {
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="min-w-0 space-y-8 lg:col-span-7">
         {draft ? <DraftReview caseId={caseId} draft={draft} asOf={asOf} canApprove={canApprove} canReject={canReject} /> : null}
-        {canWrite ? <Editor caseId={caseId} kind={kind} title={title} nextVersion={(latest?.version ?? 0) + 1} start={latest?.body ?? ""} primary={!reviewable} /> : null}
+        {canWrite ? <Editor key={latest?.id ?? "new"} caseId={caseId} kind={kind} title={title} nextVersion={(latest?.version ?? 0) + 1} start={latest?.body ?? ""} fromAi={latest?.source === "ai"} primary={!reviewable} /> : null}
+        {canWrite && ai ? <AiDraftRequest caseId={caseId} nextVersion={(latest?.version ?? 0) + 1} ai={ai} /> : null}
         {!draft && !canWrite ? (
           <p className="rounded-md border border-hairline bg-surface px-5 py-4 text-sm text-muted-foreground">No draft is waiting for review.</p>
         ) : null}
@@ -161,6 +168,8 @@ function DraftReview({ caseId, draft, asOf, canApprove, canReject }: { caseId: s
           </span>
         </div>
         <p className="whitespace-pre-wrap rounded-md bg-surface-2 px-4 py-3 text-[15px] leading-relaxed">{draft.body}</p>
+        <MissingList items={draft.missingFields} />
+        {draft.source === "ai" ? <p className="text-[13px] text-muted-foreground">Written by AI from the admission record and the doctor&rsquo;s notes. Check every fact before approving.</p> : null}
         {rejecting ? (
           <Field label="Why is this draft rejected?" hint="The author sees this reason. The draft is kept in the history.">
             {(id) => <textarea id={id} className={FIELD} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
@@ -201,7 +210,7 @@ function DraftReview({ caseId, draft, asOf, canApprove, canReject }: { caseId: s
   );
 }
 
-function Editor({ caseId, kind, title, nextVersion, start, primary }: { caseId: string; kind: DocumentKind; title: string; nextVersion: number; start: string; primary: boolean }) {
+function Editor({ caseId, kind, title, nextVersion, start, fromAi, primary }: { caseId: string; kind: DocumentKind; title: string; nextVersion: number; start: string; fromAi: boolean; primary: boolean }) {
   const act = useCaseAction();
   const [body, setBody] = useState(start);
   const unchanged = body.trim() === start.trim() && start !== "";
@@ -217,7 +226,7 @@ function Editor({ caseId, kind, title, nextVersion, start, primary }: { caseId: 
           act.run(() => saveDocumentDraftAction({ caseId, kind, body }), `Saved as version ${nextVersion}, a draft waiting for a doctor's approval.`);
         }}
       >
-        <Field label={title} hint={nextVersion === 1 ? "Write by hand. It is saved as a draft." : "Starts from the latest version. Saving keeps every earlier version."}>
+        <Field label={title} hint={nextVersion === 1 ? "Write by hand. It is saved as a draft." : fromAi ? "Starts from the AI draft. Your revision is saved as your own version; the AI version stays in the history." : "Starts from the latest version. Saving keeps every earlier version."}>
           {(id) => <textarea id={id} className={`${FIELD} min-h-48 leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} />}
         </Field>
         <div className="flex flex-wrap items-center gap-3">

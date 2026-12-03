@@ -9,7 +9,7 @@ last_updated: 2026-12-01
 
 | Service | Purpose | Status | Env vars | Failure behaviour |
 |---|---|---|---|---|
-| Anthropic API | Draft discharge summary, staff case summary, patient explanation (D-06) | Proposed, not set up (Q-22) | `ANTHROPIC_API_KEY`, `LLM_MODE` | Falls back to manual path; banner "assist unavailable" (Sc-E) |
+| Anthropic API | Draft discharge summary, staff case summary, patient explanation (D-06) | Wrapper built (`src/lib/llm`, 2 Dec); no live call made, no key used (Q-22). `@anthropic-ai/sdk` 1.16, structured outputs via zod; Sonnet calls send `fallbacks: "default"` (D-40) | `ANTHROPIC_API_KEY`, `LLM_MODE` (unset → off), optional `LLM_FIXTURE_DIR`; also `LLM_PROVIDER` (`anthropic`|`groq`|`openrouter`), `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `LLM_MODEL` (D-44; `.env.example` not checked, unreadable to the agent) | Falls back to manual path; banner "assist unavailable" (Sc-E) |
 | SQLite file (local, libsql) | App database (D-02, D-12) | **Built 1 Dec**; default `file:data/careflow.db` | `DATABASE_URL` | Operation fails visibly; no fake success |
 | Notifications | In-app only (D-09) | Proposed | — | n/a (internal) |
 

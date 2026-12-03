@@ -1,7 +1,7 @@
 ---
 doc: start-here
 status: filled
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 ---
 
 # CareFlow: start here
@@ -23,10 +23,10 @@ last_updated: 2026-12-01
 ## Current state
 | | |
 |---|---|
-| Stage | P3 + P4 done: lookup, new request, task controls, history, department screens and checkout on real server actions (200 unit tests + 7 e2e, 1 Dec 2026) |
-| Next | P5: AI drafting assist, notifications bell, patient view |
-| Blocking questions | None blocking. Skim Q-32…Q-38 (P3 assumptions); Q-34 billing four-eyes worth asking the hospital |
-| Open questions / assumptions | 32 / 32 |
+| Stage | P5 built except 5.7: on-screen AI assist (fixture mode), notification bell, patient view `/p/[token]`; 246 unit tests, e2e 7/7 and 9/9 with AI off (2 Dec 2026) |
+| Next | Owner: put a Groq/OpenRouter key in a local `.env`, run `pnpm record:fixtures -- --yes` (5.7); then P6 (validation, handoff) |
+| Blocking questions | None blocking. Skim Q-32…Q-43; Q-34 (billing four-eyes) and Q-41…Q-43 (patient view, AI label) worth asking the hospital |
+| Open questions / assumptions | 37 / 37 |
 | Live link | none (code: github.com/V-UNiQuE-V/CareFlow, `main`) |
 
 ## Hard rules

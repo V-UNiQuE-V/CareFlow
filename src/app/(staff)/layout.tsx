@@ -5,7 +5,7 @@ import { CASE_STATUS } from "../../components/ui/status";
 import { getDb } from "../../db/client";
 import { getCurrentUser } from "../../lib/auth/session";
 import { listSignInUsers } from "../../lib/auth/users";
-import { getDashboardAction, signInAsAction } from "../../server/actions";
+import { getDashboardAction, listNotificationsAction, signInAsAction } from "../../server/actions";
 
 const ROLE_LABEL = { doctor: "doctor", nurse: "nurse", billing: "billing", admin: "discharge desk", patient: "patient" } as const;
 
@@ -17,13 +17,16 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   // Deny by default: nobody signed in (or a patient login) sees no cases here, only the demo sign-in.
   const viewer = user ? staff.find((p) => p.id === user.id) : undefined;
   if (!viewer) return <DemoSignIn people={staff} />;
-  const r = await getDashboardAction();
+  const [r, feed] = await Promise.all([getDashboardAction(), listNotificationsAction({ limit: 30 })]);
   const cases = r.ok
     ? r.data.cases.active.map((c) => ({ id: c.case.id, bed: c.patient.bed, patient: c.patient.name, status: CASE_STATUS[c.case.status].label }))
     : [];
   const asOf = r.ok ? r.data.asOf : new Date().toISOString();
+  const notifications = feed.ok
+    ? { unread: feed.data.unread, items: feed.data.items.map((n) => ({ key: n.key, caseId: n.caseId, text: n.text, atLabel: when(n.at, asOf), read: n.read })) }
+    : null;
   return (
-    <AppShell viewer={viewer} people={staff} cases={cases} asOf={when(asOf, asOf)}>
+    <AppShell viewer={viewer} people={staff} cases={cases} asOf={when(asOf, asOf)} notifications={notifications}>
       {children}
     </AppShell>
   );

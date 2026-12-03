@@ -1,0 +1,39 @@
+{
+  "CF-DEMO-001": [
+    {
+      "sections": [
+        {
+          "heading": "Admission details",
+          "text": "Patient Meera Nair, 68-year-old female, admitted on 2026-11-27 to Ward 5 under Dr. Kavya Mehta."
+        },
+        {
+          "heading": "Diagnoses",
+          "text": "[missing]"
+        },
+        {
+          "heading": "Procedures",
+          "text": "[missing]"
+        },
+        {
+          "heading": "Hospital course",
+          "text": "[missing]"
+        },
+        {
+          "heading": "Discharge medications",
+          "text": "[missing]"
+        },
+        {
+          "heading": "Follow-up",
+          "text": "[missing]"
+        }
+      ],
+      "missing": [
+        "diagnoses",
+        "procedures",
+        "hospital course (clinical notes)",
+        "discharge medications (list with dose and frequency)",
+        "follow-up details"
+      ]
+    }
+  ]
+}

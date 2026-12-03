@@ -1,0 +1,12 @@
+{
+  "CF-DEMO-001": [
+    {
+      "message": "Your care team is still working on the steps needed before you can go home. All steps are currently pending.",
+      "missing": []
+    },
+    {
+      "message": "Your care team is still working on the steps needed before you can go home. Right now, the doctor has not yet confirmed you can go home, the discharge summary and home‑care instructions are not yet approved, nursing checks and the final bill are still pending, and the discharge desk has not yet given the final okay. We will let you know as soon as anything changes.",
+      "missing": []
+    }
+  ]
+}

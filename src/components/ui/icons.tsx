@@ -4,6 +4,7 @@
  */
 import {
   BadgeCheck,
+  Bell,
   Bot,
   Check,
   ClipboardList,
@@ -49,6 +50,7 @@ const ICONS = {
   house: House,
   "clock-alert": ClockExclamationPoint,
   bot: Bot,
+  bell: Bell,
   "chevron-left": ChevronLeft,
   "badge-check": BadgeCheck,
   check: Check,

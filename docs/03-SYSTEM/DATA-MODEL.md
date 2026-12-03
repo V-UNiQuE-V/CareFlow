@@ -36,7 +36,7 @@ erDiagram
 | `activities` | id, case_id, kind (8-item template, Q-03), title, owner_department, assignee_id?, status (§10.2), status_reason, mandatory, sort_order, due_at, completed_by_id/at | Unique (case, kind). Reason-required rule enforced in P2 engine |
 | `clearances` | id, case_id, kind (`nursing`,`financial`), status (`pending`,`granted`,`revoked`,`not_applicable`), reason, decided_by_id/at | Unique (case, kind) |
 | `documents` | id, case_id, kind (`discharge_summary`,`patient_instructions`), approved_version_id | Only the approved version is official (AC-05.4) |
-| `document_versions` | id, document_id, version, body, source (`manual`,`ai`), status (`draft`,`approved`,`rejected`,`superseded`), author_id, reviewed_by_id/at, review_note | Content immutable (DB trigger); a revision is a new row (AC-05.3) |
+| `document_versions` | id, document_id, version, body, source (`manual`,`ai`), status (`draft`,`approved`,`rejected`,`superseded`), missing_fields (JSON string[], `[]` unless `source=ai`; migration 0002), author_id, reviewed_by_id/at, review_note | Content immutable (DB trigger); a revision is a new row (AC-05.3) |
 | `charges` | id, case_id, description, amount_minor, recorded_by_id | Money as integer paise. No `bill` table (D-15) |
 | `payments` | id, case_id, amount_minor, method, reference, verification_status (`unverified`,`verified`,`rejected`), recorded_by_id, verified_by_id/at | Only `verified` counts (AC-07.2, Sc-H) |
 | `adjustments` | id, case_id, amount_minor, reason, recorded_by_id | Q-21 |

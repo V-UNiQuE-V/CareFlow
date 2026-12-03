@@ -3,6 +3,7 @@ import { CaseReadError, CaseSubpage } from "../../../../../components/case/case-
 import { cn } from "@/lib/utils";
 import { listCaseDocumentsAction } from "../../../../../server/actions";
 import type { DocumentKind } from "../../../../../lib/workflow";
+import { aiAvailability } from "../../../../../lib/llm";
 import { loadCasePage } from "../load";
 import { ClinicalDecision, DocumentWorkspace, type VersionRow } from "./documents-client";
 
@@ -36,6 +37,7 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
       reviewedBy: v.reviewedById ? (names[v.reviewedById] ?? v.reviewedById) : null,
       reviewedAt: v.reviewedAt,
       reviewNote: v.reviewNote,
+      missingFields: v.missingFields ?? [],
     }));
   const decision = view.activities.find((a) => a.kind === "clinical_decision");
   const approveAction = current.kind === "discharge_summary" ? "document.approve" : "instructions.approve";
@@ -81,6 +83,7 @@ export default async function DocumentsPage({ params, searchParams }: { params: 
         canWrite={can("document.write")}
         canApprove={can(approveAction)}
         canReject={can("document.reject")}
+        ai={current.kind === "discharge_summary" && view.case.status !== "discharged" && view.case.status !== "cancelled" ? aiAvailability() : null}
       />
       {!can("document.write") && view.case.status !== "discharged" ? (
         <p className="text-sm text-muted-foreground">Only a doctor can write, approve or reject discharge documents. You can read them here.</p>

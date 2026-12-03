@@ -49,6 +49,10 @@ export interface SaveDraftInput {
   body: string;
   /** "ai" only when the text came from the P5 drafting assist; it stays a draft like any other (B-04). */
   source?: DocumentSource;
+  /** AI drafts only (Sc-F, AC-05.5): facts the draft could not fill in. */
+  missingFields?: string[];
+  /** AI drafts only: which mode/model produced it, for the audit trail. Never the prompt or patient text. */
+  ai?: { mode: string; model: string };
 }
 
 /** Write or revise a document: always a new draft version. */
@@ -60,6 +64,8 @@ export function saveDocumentDraft(db: Db, actorId: string, input: SaveDraftInput
     if (!hasText(input.body)) failure("invalid_input", "The document is empty.");
     const source = input.source ?? "manual";
     if (!DOCUMENT_SOURCES.includes(source)) failure("invalid_input", `Unknown source ${source}.`);
+    if (source !== "ai" && (input.missingFields?.length || input.ai)) failure("invalid_input", "Only AI drafts carry missing fields.");
+    const missingFields = source === "ai" ? (input.missingFields ?? []).filter(hasText).map((m) => m.trim()) : [];
 
     let doc = await documentRow(tx, input.caseId, input.kind);
     const events = [];
@@ -87,6 +93,7 @@ export function saveDocumentDraft(db: Db, actorId: string, input: SaveDraftInput
       body: input.body,
       source,
       status: "draft",
+      missingFields,
       authorId: actorId,
       reviewedById: null,
       reviewedAt: null,
@@ -100,7 +107,13 @@ export function saveDocumentDraft(db: Db, actorId: string, input: SaveDraftInput
       entityId: version.id,
       caseId: input.caseId,
       // No document text in the audit log: history says who/what/when, the version row holds the content.
-      details: { kind: input.kind, version: version.version, source, supersededVersionIds: superseded.map((r) => r.id) },
+      details: {
+        kind: input.kind,
+        version: version.version,
+        source,
+        supersededVersionIds: superseded.map((r) => r.id),
+        ...(source === "ai" ? { missingCount: missingFields.length, ...(input.ai ? { aiMode: input.ai.mode, aiModel: input.ai.model } : {}) } : {}),
+      },
     });
 
     const step = drive(loaded.snapshot, MIRROR[input.kind], "in_progress", actorId);

@@ -2,10 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * e2e (BUILD-PLAN 4.5). Runs against its own database (data/e2e.db), reset and seeded on every run, so the
- * demo database is never touched. AI stays in fixture mode. Scenarios share one seeded case, so they run in order.
+ * demo database is never touched. AI runs in fixture mode unless E2E_LLM_MODE says otherwise. Scenarios share one seeded case, so they run in order.
  */
 const PORT = 3100;
-const env = { DATABASE_URL: "file:data/e2e.db", LLM_MODE: "fixture" };
+// E2E_LLM_MODE=off runs the same suite with AI switched off (Sc-E, BUILD-PLAN 5.6): `pnpm e2e:ai-off`.
+// A long run compiles every route in `next dev`; the default heap runs out around the 30th test, so give it more room.
+const env = { DATABASE_URL: "file:data/e2e.db", LLM_MODE: process.env.E2E_LLM_MODE ?? "fixture", NODE_OPTIONS: "--max-old-space-size=6144" };
 
 export default defineConfig({
   testDir: "e2e",
@@ -16,10 +18,12 @@ export default defineConfig({
   reporter: [["list"]],
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", ...devices["Desktop Chrome"], channel: "chromium" },
   webServer: {
-    command: `npx tsx data/seed/seed.ts --reset && npx next dev -p ${PORT}`,
+    // A production build by default: `next dev` compiles every route on demand and ran out of memory partway through the suite.
+    // E2E_DEV=1 keeps the old dev-server behaviour for quick local runs of one spec.
+    command: process.env.E2E_DEV ? `npx tsx data/seed/seed.ts --reset && npx next dev -p ${PORT}` : `npx tsx data/seed/seed.ts --reset && npx next build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     env,
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 360_000, // includes the production build
   },
 });

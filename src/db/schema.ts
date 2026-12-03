@@ -221,6 +221,8 @@ export const documentVersions = sqliteTable(
     /** AC-05.2: AI text is visibly distinguishable. source=ai can never be approved without a doctor. */
     source: text("source", { enum: DOCUMENT_SOURCES }).notNull(),
     status: text("status", { enum: DOCUMENT_STATUSES }).notNull().default("draft"),
+    /** Sc-F / AC-05.5: what an AI draft could not fill in. Always [] for manual versions. */
+    missingFields: text("missing_fields", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
     authorId: text("author_id")
       .notNull()
       .references(() => users.id),

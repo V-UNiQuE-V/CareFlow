@@ -1,10 +1,18 @@
 ---
 doc: changelog
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 ---
 # Changelog
 
 User-visible changes only. Newest first.
+
+## 2026-12-02 (P5: AI assist, notification bell, patient page)
+- **Draft with AI (doctors, Documents):** a doctor can add notes and ask for an AI draft of the discharge summary. It is saved as a new draft version marked "AI draft, not approved", and the facts it could not fill in are listed beside the Approve button. A doctor still has to approve it. Editing it saves your own version.
+- **Summaries (Overview, Nursing, Billing):** a "Summarise with AI" button writes a short summary. It is labelled, saved nowhere, and changes nothing. If its text disagrees with the record (wrong amounts, wrong list of open items) it is refused and the page says to continue manually.
+- **Notification bell** in the top bar: shows how many are new, lists them, opens the case, and "Mark all read".
+- **Patient page** (`/p/<link>`): the patient or attendant sees six plain steps ("Done / Not yet"), the approved discharge summary and instructions with who approved them, and an optional plain-words explanation. Read-only; drafts and money are never shown.
+- **AI off:** every AI button says it is switched off and the whole discharge still completes.
+- In this prototype the AI text is a prepared sample for the demo case (no real AI service is called).
 
 ## 2026-12-01 (P3 completed: lookup, new request, task controls, history)
 - **Patients** (sidebar): find a patient by name, MRN or admission number. Each patient shows:

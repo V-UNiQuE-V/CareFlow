@@ -1,0 +1,1 @@
+ALTER TABLE `document_versions` ADD `missing_fields` text DEFAULT '[]' NOT NULL;

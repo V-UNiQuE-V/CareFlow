@@ -94,7 +94,7 @@ sequenceDiagram
     else AI unavailable / error
         App-->>Dr: "Assist unavailable" + blank manual form (Scenario E)
     end
-    Dr->>App: Edit / Reject / Approve
+    Dr->>App: Edit (saved as the doctor's own version) / Reject / Approve
     alt Approve (doctor role only)
         App->>App: Save version, status = approved, log actor+time
         App-->>Dr: Document is now official

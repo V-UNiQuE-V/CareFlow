@@ -11,12 +11,15 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --reporter=dot",
     "e2e": "playwright test",
+    "e2e:ai-off": "node tools/e2e-ai-off.mjs",
+    "record:fixtures": "tsx --env-file=.env tools/record-fixtures.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx data/seed/seed.ts",
     "db:reset": "tsx data/seed/seed.ts --reset"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@base-ui/react": "^1.9.0",
     "@libsql/client": "^0.18.0",
     "class-variance-authority": "^0.7.1",
@@ -29,7 +32,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sonner": "^2.0.8",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

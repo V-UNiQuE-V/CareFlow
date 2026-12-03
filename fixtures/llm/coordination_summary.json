@@ -1,0 +1,21 @@
+{
+  "CF-DEMO-001": [
+    {
+      "summary": "CF-DEMO-001 is not ready for checkout. The case is still at the requested stage, so the hospital's rules do not check the sign-offs yet. It waits on administration.",
+      "blockers": ["Case is requested (owner: administration)"],
+      "missing": []
+    },
+    {
+      "summary": "CF-DEMO-001 is not ready for checkout. Six requirements are still open: the clinical decision and both documents wait on clinical, and the clearances and open tasks wait on nursing and billing.",
+      "blockers": [
+        "Clinical discharge decision (owner: clinical)",
+        "Discharge summary approved (owner: clinical)",
+        "Nursing clearance (owner: nursing)",
+        "Financial clearance (owner: billing)",
+        "Patient instructions approved (owner: clinical)",
+        "Department tasks closed (owners: nursing and billing)"
+      ],
+      "missing": []
+    }
+  ]
+}

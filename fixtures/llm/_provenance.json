@@ -1,0 +1,59 @@
+{
+  "mode": "record",
+  "updated": "2026-12-01T20:51:57.065Z",
+  "features": {
+    "nursing_pending_summary": {
+      "origin": "recorded",
+      "entries": [
+        {
+          "provider": "groq",
+          "model": "openai/gpt-oss-20b",
+          "recordedAt": "2026-12-01T19:46:11.553Z",
+          "candidate": 1
+        }
+      ]
+    },
+    "billing_explanation": {
+      "origin": "recorded",
+      "entries": [
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "recordedAt": "2026-12-01T20:51:23.848Z",
+          "candidate": 1
+        }
+      ]
+    },
+    "coordination_summary": {
+      "origin": "hand-written"
+    },
+    "patient_status": {
+      "origin": "recorded",
+      "entries": [
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "recordedAt": "2026-12-01T20:51:43.911Z",
+          "candidate": 1
+        },
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "recordedAt": "2026-12-01T20:51:57.050Z",
+          "candidate": 2
+        }
+      ]
+    },
+    "discharge_summary_draft": {
+      "origin": "recorded",
+      "entries": [
+        {
+          "provider": "openrouter",
+          "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+          "recordedAt": "2026-12-01T20:51:49.283Z",
+          "candidate": 1
+        }
+      ]
+    }
+  }
+}

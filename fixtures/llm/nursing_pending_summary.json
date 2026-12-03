@@ -1,0 +1,16 @@
+{
+  "CF-DEMO-001": [
+    {
+      "summary": "The nurse must still remove the IV line, record discharge vitals, and explain discharge medicines. Additionally, patient belongings must be returned, discharge instructions explained, and the follow‑up appointment clarified.",
+      "pendingItems": [
+        "IV line / cannula removed",
+        "Discharge vitals recorded",
+        "Discharge medicines explained to patient",
+        "Patient belongings returned",
+        "Discharge instructions explained",
+        "Follow-up appointment explained"
+      ],
+      "missing": []
+    }
+  ]
+}

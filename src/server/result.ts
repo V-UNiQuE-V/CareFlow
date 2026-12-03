@@ -4,7 +4,7 @@
  */
 import type { EngineErrorCode, UnmetReason } from "../lib/workflow";
 
-export type ActionErrorCode = EngineErrorCode | "forbidden" | "invalid_input" | "conflict" | "error";
+export type ActionErrorCode = EngineErrorCode | "forbidden" | "invalid_input" | "conflict" | "error" | "ai_unavailable";
 
 export type ActionResult<T> =
   | { ok: true; data: T }

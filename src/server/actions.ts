@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, signInAs } from "../lib/auth/session";
 import type { ActionResult } from "./result";
 import * as activityUpdates from "./activities";
+import * as assist from "./assist";
 import * as assignment from "./assignment";
 import * as billing from "./billing";
 import * as checkout from "./checkout";
@@ -16,6 +17,7 @@ import * as docs from "./documents";
 import * as history from "./history";
 import * as notifications from "./notifications";
 import * as nursing from "./nursing";
+import * as patient from "./patient";
 import * as requests from "./requests";
 import * as views from "./views";
 
@@ -28,8 +30,9 @@ async function asUser<I, O>(fn: Core<I, O>, input: I): Promise<ActionResult<O>> 
 }
 
 // ── Doctor documents (FR-05) ──
-export async function saveDocumentDraftAction(input: docs.SaveDraftInput) {
-  return asUser(docs.saveDocumentDraft, input);
+/** Hand-written (or hand-revised) text is always "manual"; only assist.ts saves source "ai" (D-41). */
+export async function saveDocumentDraftAction(input: { caseId: string; kind: docs.SaveDraftInput["kind"]; body: string }) {
+  return asUser(docs.saveDocumentDraft, { caseId: input.caseId, kind: input.kind, body: input.body, source: "manual" });
 }
 export async function approveDocumentAction(input: { caseId: string; versionId: string; note?: string }) {
   return asUser(docs.approveDocumentVersion, input);
@@ -144,4 +147,17 @@ export async function getDashboardAction() {
 export async function signInAsAction(formData: FormData): Promise<void> {
   const r = await signInAs(String(formData.get("uid") ?? ""));
   if (r.ok) redirect("/");
+}
+
+// ── AI assist (BUILD-PLAN 5.2, 5.3). Draft-only; "ai_unavailable" means continue manually (Sc-E). ──
+export async function draftDischargeSummaryWithAiAction(input: assist.AiDraftInput) {
+  return asUser((db, actorId, i: assist.AiDraftInput) => assist.draftDischargeSummaryWithAi(db, actorId, i), input);
+}
+export async function summariseForStaffAction(input: { caseId: string; topic: assist.SummaryTopic }) {
+  return asUser((db, actorId, i: { caseId: string; topic: assist.SummaryTopic }) => assist.summariseForStaff(db, actorId, i), input);
+}
+
+// ── Patient view (FR-09, BUILD-PLAN 5.5). The token is the only credential; read-only. ──
+export async function explainForPatientAction(token: string) {
+  return patient.explainForPatient(getDb(), token);
 }
