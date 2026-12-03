@@ -4,6 +4,11 @@ last_updated: 2026-12-02
 ---
 # Changelog
 
+## 2026-12-03
+- README rewritten (problem, features, walkthrough, measured vs not verified, pending items, run instructions).
+- Added pitch and demo videos (`docs/pitch/careflow-pitch.mp4`, `docs/demo/careflow-demo.mp4`) and the tools that build them (`tools/video`).
+- Added architecture and flow document and slide text for the presentation.
+
 User-visible changes only. Newest first.
 
 ## 2026-12-02 (P5: AI assist, notification bell, patient page)

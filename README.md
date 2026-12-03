@@ -164,6 +164,17 @@ First [run it locally](#-run-it-locally). On the first screen you pick who you a
 
 <br>
 
+## 🎬 Videos
+
+| Video | What it covers | File |
+|---|---|---|
+| **Pitch video** (~3 min) | The problem, our answer, how it works (architecture, AI guardrails, tech stack), a live look at the prototype, proof, limits, and what is next. Uses slides from the deck `docs/AVISHKAR.pdf` | [`docs/pitch/careflow-pitch.mp4`](docs/pitch/careflow-pitch.mp4) |
+| **Demo video** (~4 min) | The whole discharge of `CF-DEMO-001`, role by role: doctor, nurse, billing, patient family, discharge desk, then history, reopen and the eight tested scenarios | [`docs/demo/careflow-demo.mp4`](docs/demo/careflow-demo.mp4) |
+
+Both videos are real recordings of the running app (synthetic data) with a Windows text-to-speech voice. Rebuild them with `tools/video/run-fresh.sh demo 3300 data/video.db` and `... pitch 3301 data/video-pitch.db` (needs `ffmpeg` via the `FFMPEG` variable, and `python tools/video/render-deck.py <dir>` for the slides).
+
+<br>
+
 ## 📏 Measured, and what is not
 
 | Check | Result |
@@ -185,6 +196,26 @@ First [run it locally](#-run-it-locally). On the first screen you pick who you a
 | AI quality | Recordings come from small or free models. Guards catch many bad outputs; the claim guard is a phrase list, not a guarantee (Q-40) |
 | Scale | One demo case, a SQLite file, no concurrency control beyond simple checks |
 | Not legal or clinical advice | A coordination aid. People make every clinical and financial decision |
+
+<br>
+
+## ⏳ Pending, not done yet
+
+Honest list of what is still open, so nothing is assumed finished.
+
+| Area | What is pending |
+|---|---|
+| **Handoff (BUILD-PLAN 6.5)** | `docs/06-HANDOFF/HANDOFF.md` is still empty and the handoff packager has not been run. The doc checker also lists `.env.example` as missing (I could not open that file; please check it lists `LLM_PROVIDER`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`) |
+| **Clean full test pass** | The end-to-end suite now builds and runs against a production build, but a clean full pass of that setup has not been confirmed. Earlier runs on the dev server hit out-of-memory crashes (not accessibility failures) |
+| **AI fixtures (BUILD-PLAN 5.7)** | The coordination summary is still hand-written: no model we tried got the in-progress blocker count right, and the guard correctly rejected it. A stronger model could be tried |
+| **Your local `.env`** | `LLM_BASE_URL` is typed as `https://openrouter.ai/apiv1`; it must be `https://openrouter.ai/api/v1` |
+| **Presentation deck (`docs/AVISHKAR.pdf`)** | Slide 12 title reads "REFERENCES REFERENCES". Slide 5 says "CAREFLO" (should be CareFlow). The literature table gives Schwieger as 2020, but the reference list says 2024, and references [3] and [4] are in a different order from the table. References end in "DOI." with no DOI. The deck has no architecture, tech stack, prototype, results or future-scope slide (the pitch video adds them) |
+| **Interface polish** | On phone width the case tab strip clips "Checkout" and "History" (it scrolls sideways, with no hint). Seed due times are fixed placeholders (Q-18), so the demo database shows tasks "overdue" on any later day |
+| **Patient links** | No screen to issue or revoke the private patient link, and no patient-facing bill info (Q-41) |
+| **Open questions** | Q-01 to Q-44 are `[ASSUMED]` defaults awaiting a hospital or owner answer. First to answer: Q-34 (may the person who recorded a payment also verify it?) |
+| **Production readiness** | Real authentication, hospital integrations, deployment, and clinical validation (see Future scope below). `next build` also warns that it traces the whole project because the AI fixture path is built at run time; check this before deploying |
+| **Videos** | Narration uses a Windows text-to-speech voice. Replace it with a human voice-over before any formal submission |
+| **Repo hygiene** | `next dev` and `next build` rewrite `tsconfig.json` and add a block to `AGENTS.md`; decide whether to commit or revert those changes |
 
 <br>
 

@@ -4,6 +4,12 @@ last_updated: 2026-12-02
 ---
 # Session log
 
+## 2026-12-03 (videos, deck review, README, architecture docs)
+- **Asked:** a README like NiryatIQ's; run instructions; architecture + flow doc and PPT slide text; review the app visuals and the deck `docs/AVISHKAR.pdf`; build a pitch video like `docs/pitch_video.mp4` and a role-by-role demo video; then add pending items to the README and update GitHub.
+- **Did:** `README.md` rewritten; `docs/03-SYSTEM/ARCHITECTURE-AND-FLOW.md`; `docs/06-HANDOFF/PPT-CONTENT.md`; `tools/video/*` (Playwright recordings of the app + Windows voice + ffmpeg): pitch (~3 min) and demo (~4 min). Visual audit of every route at desktop and phone width: clean, two small notes (tab strip clips on phones; seed due times read overdue).
+- **Deck findings (not changed, it is the owner's file):** duplicated "REFERENCES" title, "CAREFLO" typo, Schwieger 2020 vs 2024, references [3]/[4] order, "DOI." placeholders, no architecture/tech/prototype/future slides.
+- **Still pending:** HANDOFF.md + packager (6.5), clean full e2e on a production build, coordination fixture, `.env.example` check, human voice-over. Listed in the README.
+
 ## 2026-12-02 (5.7 OpenRouter: 4/5 recorded)
 - Owner supplied an OpenRouter token + model (`LLM_BASE_URL` was typed `…/apiv1`; needs `/api/v1`, still wrong in `.env`, passed inline). Stale recorder processes held `data/record.db` (killed by PID). Adapter hardened (fallbacks, 429 backoff, fence stripping, zod issue path in errors). 4/5 features recorded; coordination hand-written.
 

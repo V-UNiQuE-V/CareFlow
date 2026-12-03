@@ -23,3 +23,6 @@ docs/05-SESSIONS/raw/
 .env
 # local demo database (pnpm db:reset)
 data/*.db
+
+# video build scratch
+data/video-work*/
