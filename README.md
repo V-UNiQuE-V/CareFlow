@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/assets/banner.png" alt="CareFlow: one discharge case on one screen" width="100%">
+
 # CareFlow
 
 **A hospital patient is "ready to go home" in four different places: the doctor's notes, the nurse's checklist, the billing desk and the discharge desk. Nobody can see all four at once, so patients wait and families chase.**
@@ -19,6 +21,7 @@
 
 <br>
 
+[**🎬 Watch**](#-pitch-video-and-deck) &nbsp;·&nbsp;
 [**▶ Run it**](#-run-it-locally) &nbsp;·&nbsp;
 [**🧪 Try it in 10 minutes**](#-try-it-in-10-minutes-nothing-real-is-involved) &nbsp;·&nbsp;
 [**🖼 Screens**](#%EF%B8%8F-screens) &nbsp;·&nbsp;
@@ -38,6 +41,47 @@
 
 > **The hard part isn't the AI. It's making sure the AI never decides anything.**
 > CareFlow uses AI only for *writing*: a draft discharge summary, a plain-language note for the family, a short summary of what is pending. Whether a patient is **ready for checkout** is decided by a deterministic workflow engine (`src/lib/workflow`) from recorded facts. Every AI output is labelled as a draft, stays a draft until a doctor approves it, and is checked by guards that reject any text claiming an approval, a clearance, a payment, or a discharge.
+
+<br>
+
+## 🎬 Pitch video and deck
+
+<div align="center">
+<a href="docs/pitch/careflow-pitch.mp4"><img src="docs/pitch/pitch-poster.jpg" alt="Watch the CareFlow pitch, 3:23" width="85%"></a>
+</div>
+
+| | What it is | Open |
+|---|---|---|
+| **Pitch video** · 3:23 | The problem, our answer, how it works, a live look at the prototype, proof, limits, what is next | [**Watch the MP4**](docs/pitch/careflow-pitch.mp4) |
+| **Demo video** · 3:52 | The whole discharge of `CF-DEMO-001`, role by role, on the running app | [**Watch the MP4**](docs/demo/careflow-demo.mp4) |
+| **Presentation** · 13 slides | The project deck: problem, literature, method, references | [**Open the PDF**](docs/AVISHKAR.pdf) |
+
+**Pitch chapters**
+
+| Time | Chapter | What you see |
+|---|---|---|
+| 0:00 | The problem | Meera is ready to go home, but her bed is blocked and nobody can say why |
+| 0:29 | Our answer | One case on one screen; AI helps, people approve |
+| 1:01 | How it works | Architecture, AI guardrails, tech stack |
+| 1:38 | Live prototype | Case overview, AI draft, billing, checkout, patient page, history |
+| 2:33 | Proof and limits | 254 tests, scenarios A–H, axe; what this is not |
+| 2:59 | What is next | Real sign-in, hospital rules, integrations, pilot |
+
+**Demo chapters**
+
+| Time | Chapter | What you see |
+|---|---|---|
+| 0:00 | Intro | The case and the roles |
+| 0:10 | Sign in | Demo role switcher |
+| 0:20 | The doctor | Clinical decision, AI draft, reject, approve |
+| 1:22 | The nurse | Checklist closed item by item |
+| 1:48 | Billing | Unverified payment, verify, financial clearance |
+| 2:15 | Patient and family | Read-only phone page |
+| 2:36 | Nurse submits clearance | Case turns "Ready for checkout" |
+| 2:42 | Discharge desk | Confirm, lock, refused reopen, history |
+| 3:26 | What we proved | The eight tested scenarios |
+
+Both videos are real recordings of the running app (synthetic data) with a Windows text-to-speech voice. Rebuild with `tools/video/run-fresh.sh demo 3300 data/video.db` and `... pitch 3301 data/video-pitch.db` (set `FFMPEG`; run `python tools/video/render-deck.py <dir>` for slides).
 
 <br>
 
@@ -68,23 +112,24 @@ Today those steps live in separate registers, phone calls and WhatsApp groups. A
 
 <br>
 
-## 🚪 How a discharge case moves
+## ⚡ See it move
 
-```mermaid
-flowchart LR
-  R[Doctor requests discharge] --> D[Doctor records clinical decision]
-  D --> DOC[Doctor approves summary + instructions]
-  D --> N[Nurse closes checklist, submits clearance]
-  D --> B[Billing prepares bill, verifies payments, grants clearance]
-  DOC --> E{Workflow engine}
-  N --> E
-  B --> E
-  E -->|every mandatory requirement met| READY[Ready for checkout]
-  E -->|anything missing| WHY["Not ready: list of what is missing and who owns it"]
-  READY --> C[Discharge desk confirms]
-  C --> L[Discharged and locked]
-  AI[AI drafts and summaries] -. draft only, never writes status .-> DOC
-```
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/demo-ai-draft.gif" alt="AI draft"><br><sub><b>AI draft, not approved.</b> Labelled, missing facts listed, a doctor must approve.</sub></td>
+<td width="50%"><img src="docs/assets/demo-billing.gif" alt="Billing"><br><sub><b>Billing.</b> A payment counts only after billing verifies it.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/assets/demo-patient.gif" alt="Patient page"><br><sub><b>Patient page.</b> Read-only, approved content only.</sub></td>
+<td width="50%"><img src="docs/assets/demo-checkout.gif" alt="Checkout"><br><sub><b>Checkout.</b> Ready only when the engine says so.</sub></td>
+</tr>
+</table>
+
+<br>
+
+## 🚪 How a case becomes ready
+
+<img src="docs/assets/pipeline.svg" alt="Pipeline: request, doctor, nurse and billing in parallel, workflow engine, ready or not ready, desk confirms, audit log" width="100%">
 
 1. **Request.** Only a doctor can open a discharge request for an admission. Creating it does not discharge anyone.
 2. **Work in parallel.** The tasks do not wait on each other unnecessarily. Each has one owner.
@@ -161,17 +206,6 @@ First [run it locally](#-run-it-locally). On the first screen you pick who you a
 | 12 | anyone | History | Open the case history | Every step above, with who, when and why |
 
 **Try the safety rails.** As billing, look at the ₹5,000 payment *before* you verify it: it is listed but not counted. With `LLM_MODE` unset, every AI button says AI is off and nothing else changes (Scenario E).
-
-<br>
-
-## 🎬 Videos
-
-| Video | What it covers | File |
-|---|---|---|
-| **Pitch video** (~3 min) | The problem, our answer, how it works (architecture, AI guardrails, tech stack), a live look at the prototype, proof, limits, and what is next. Uses slides from the deck `docs/AVISHKAR.pdf` | [`docs/pitch/careflow-pitch.mp4`](docs/pitch/careflow-pitch.mp4) |
-| **Demo video** (~4 min) | The whole discharge of `CF-DEMO-001`, role by role: doctor, nurse, billing, patient family, discharge desk, then history, reopen and the eight tested scenarios | [`docs/demo/careflow-demo.mp4`](docs/demo/careflow-demo.mp4) |
-
-Both videos are real recordings of the running app (synthetic data) with a Windows text-to-speech voice. Rebuild them with `tools/video/run-fresh.sh demo 3300 data/video.db` and `... pitch 3301 data/video-pitch.db` (needs `ffmpeg` via the `FFMPEG` variable, and `python tools/video/render-deck.py <dir>` for the slides).
 
 <br>
 

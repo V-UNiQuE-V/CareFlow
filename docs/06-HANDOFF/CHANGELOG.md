@@ -4,6 +4,9 @@ last_updated: 2026-12-02
 ---
 # Changelog
 
+## 2026-12-03 (README)
+- README: banner, clickable pitch poster, chapter timestamps for both videos, animated demo clips, pipeline diagram.
+
 ## 2026-12-03
 - README rewritten (problem, features, walkthrough, measured vs not verified, pending items, run instructions).
 - Added pitch and demo videos (`docs/pitch/careflow-pitch.mp4`, `docs/demo/careflow-demo.mp4`) and the tools that build them (`tools/video`).

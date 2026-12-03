@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 330" width="1200" height="330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="330" rx="16" fill="#f6f8fa"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+  <g font-size="15" fill="#0f172a" text-anchor="middle">
+    <rect x="24" y="115" width="150" height="80" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="99" y="148" font-weight="700">1 · Request</text><text x="99" y="170" font-size="13" fill="#475569">Doctor opens case</text>
+
+    <rect x="230" y="30" width="190" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="325" y="60" font-weight="700">2 · Doctor</text><text x="325" y="80" font-size="13" fill="#475569">Approves summary + notes</text>
+    <rect x="230" y="130" width="190" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="325" y="160" font-weight="700">3 · Nurse</text><text x="325" y="180" font-size="13" fill="#475569">Checklist + clearance</text>
+    <rect x="230" y="230" width="190" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="325" y="260" font-weight="700">4 · Billing</text><text x="325" y="280" font-size="13" fill="#475569">Verify payments + clearance</text>
+
+    <rect x="500" y="105" width="210" height="100" rx="12" fill="#0f4c75" />
+    <text x="605" y="145" font-weight="700" fill="#fff" font-size="17">5 · Workflow engine</text>
+    <text x="605" y="170" font-size="13" fill="#dbeafe">Same answer every time</text>
+    <text x="605" y="188" font-size="13" fill="#dbeafe">No AI</text>
+
+    <rect x="790" y="30" width="170" height="70" rx="10" fill="#e8f5ee" stroke="#2e9e6b"/>
+    <text x="875" y="60" font-weight="700">Ready</text><text x="875" y="80" font-size="13" fill="#475569">for checkout</text>
+    <rect x="790" y="230" width="170" height="70" rx="10" fill="#fff4e5" stroke="#b45309"/>
+    <text x="875" y="260" font-weight="700">Not ready</text><text x="875" y="280" font-size="13" fill="#475569">what + who owns it</text>
+
+    <rect x="1010" y="30" width="170" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="1095" y="60" font-weight="700">6 · Desk confirms</text><text x="1095" y="80" font-size="13" fill="#475569">Discharged, locked</text>
+    <rect x="1010" y="130" width="170" height="70" rx="10" fill="#fff" stroke="#94a3b8"/>
+    <text x="1095" y="160" font-weight="700">7 · Audit log</text><text x="1095" y="180" font-size="13" fill="#475569">Who, what, when, why</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M174 155 L228 70"/><path d="M174 155 L228 165"/><path d="M174 155 L228 262"/>
+    <path d="M420 65 L498 140"/><path d="M420 165 L498 155"/><path d="M420 265 L498 175"/>
+    <path d="M710 135 L788 70"/><path d="M710 175 L788 258"/>
+    <path d="M960 65 L1008 65"/><path d="M1095 100 L1095 128"/>
+  </g>
+  <text x="600" y="322" text-anchor="middle" font-size="13" fill="#64748b">Steps 2, 3 and 4 can happen in any order. The AI only drafts text for step 2; it never touches the engine.</text>
+</svg>

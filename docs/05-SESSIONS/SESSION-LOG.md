@@ -4,6 +4,10 @@ last_updated: 2026-12-02
 ---
 # Session log
 
+## 2026-12-03 (README restructured like NiryatIQ)
+- **Asked:** README with a banner, a clickable pitch poster with timestamps, and the same flow as NiryatIQ's.
+- **Did:** `tools/video/make-readme-assets.mjs` makes `docs/assets/banner.png`, four demo GIFs and `docs/pitch/pitch-poster.jpg`; `docs/assets/pipeline.svg`; README now has banner, pitch/demo/deck table, chapter timestamps, "See it move", pipeline. 254 tests re-verified.
+
 ## 2026-12-03 (videos, deck review, README, architecture docs)
 - **Asked:** a README like NiryatIQ's; run instructions; architecture + flow doc and PPT slide text; review the app visuals and the deck `docs/AVISHKAR.pdf`; build a pitch video like `docs/pitch_video.mp4` and a role-by-role demo video; then add pending items to the README and update GitHub.
 - **Did:** `README.md` rewritten; `docs/03-SYSTEM/ARCHITECTURE-AND-FLOW.md`; `docs/06-HANDOFF/PPT-CONTENT.md`; `tools/video/*` (Playwright recordings of the app + Windows voice + ffmpeg): pitch (~3 min) and demo (~4 min). Visual audit of every route at desktop and phone width: clean, two small notes (tab strip clips on phones; seed due times read overdue).
