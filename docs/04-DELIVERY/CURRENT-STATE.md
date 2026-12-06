@@ -3,7 +3,9 @@ doc: current-state
 status: filled
 last_updated: 2026-12-02
 ---
-# Current state (updated 3 Dec 2026)
+# Current state (updated 7 Dec 2026)
+
+> **7 Dec:** 258 unit tests. Deployed on Vercel (functions in Mumbai) with a Turso database (D-46). Voice typing added (D-47, untested with a real microphone, Q-45). README screenshots retaken from a production build; sidebar viewer name now wraps. Videos kept: pitch, live demo, walkthrough.
 
 > **3 Dec:** 254 unit tests (36 files) pass. 4/5 AI fixtures are recorded (see below); the "hand-written / never called a real provider" notes further down are superseded. P6 6.1–6.4 done, 6.5 handoff written. Pitch and demo videos in `docs/pitch`, `docs/demo`. README restructured. Clean full e2e on production build still unconfirmed.
 

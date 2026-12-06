@@ -1,12 +1,12 @@
 {
   "project_name": "CareFlow",
   "onboarded": true,
-  "stage": "P6 done except a clean full e2e on a production build; deployed to Vercel (demo, Turso); 254 unit tests",
-  "current_focus": "Deployment speed (match Vercel and Turso regions); live AI latency",
+  "stage": "P6 complete except a clean full e2e on a production build; deployed on Vercel (Mumbai) with Turso; 258 unit tests; voice typing; live demo and walkthrough videos",
+  "current_focus": "Owner review of the live demo; answer Q-34 and Q-41..Q-45",
   "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)? Also Q-41\u00e2\u20ac\u00a6Q-43 (patient visibility, AI label, approve with [missing])",
   "open_questions": 37,
   "assumptions": 37,
   "handoff_ready": false,
-  "last_session": "2026-12-06",
-  "last_updated": "2026-12-06"
+  "last_session": "2026-12-07",
+  "last_updated": "2026-12-07"
 }
