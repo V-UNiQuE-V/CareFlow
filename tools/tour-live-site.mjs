@@ -3,7 +3,7 @@
  *   SITE=https://care-flow-vv.vercel.app node tools/tour-live-site.mjs
  * The browser opens maximised so the whole page fits your screen. Optional: PATIENT_TOKEN=<token> adds the patient page.
  */
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const SITE = (process.env.SITE ?? "").replace(/\/$/, "");
 if (!SITE) throw new Error("set SITE=https://...");

@@ -4,7 +4,7 @@
  * Walks CF-DEMO-001 role by role. Each step reports ok / failed and how long it took.
  * Changes the data of the site it points at (synthetic demo case): reset or re-seed the database to run it again.
  */
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 const SITE = (process.env.SITE ?? "").replace(/\/$/, "");
 if (!SITE) throw new Error("set SITE=https://...");
