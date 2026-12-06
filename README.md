@@ -54,6 +54,7 @@
 |---|---|---|
 | **Pitch video** · 3:23 | The problem, our answer, how it works, a live look at the prototype, proof, limits, what is next | [**Watch the MP4**](docs/pitch/careflow-pitch.mp4) |
 | **Demo video** · 3:52 | The whole discharge of `CF-DEMO-001`, role by role, on the running app | [**Watch the MP4**](docs/demo/careflow-demo.mp4) |
+| **Live demo video** · 3:26 | A real screen recording on the deployed site (browser tabs and address bar visible), role by role, with a voice-over | [**Watch the MP4**](docs/demo/careflow-live-demo.mp4) |
 | **Walkthrough video** · 6:02 | A plain screen recording of the whole discharge, role by role, with a voice-over and no captions | [**Watch the MP4**](docs/demo/careflow-walkthrough.mp4) |
 | **Automation video** · 3:13 | One discharge with every step labelled AUTOMATIC (the system does it) or HUMAN (a person must act or approve) | [**Watch the MP4**](docs/demo/careflow-automation.mp4) |
 | **Presentation** · 13 slides | The project deck: problem, literature, method, references | [**Open the PDF**](docs/AVISHKAR.pdf) |
