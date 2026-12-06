@@ -1,12 +1,12 @@
 {
   "project_name": "CareFlow",
   "onboarded": true,
-  "stage": "building: P5 done except 5.7 (AI, bell, patient view; 246 unit tests, e2e 7/7 and 9/9 AI-off); P6 next",
-  "current_focus": "5.7 done (3/5 recorded via Groq); next P6",
-  "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)? Also Q-41…Q-43 (patient visibility, AI label, approve with [missing])",
+  "stage": "P6 done except a clean full e2e on a production build; deployed to Vercel (demo, Turso); 254 unit tests",
+  "current_focus": "Deployment speed (match Vercel and Turso regions); live AI latency",
+  "next_question": "Q-34: may the billing user who recorded a payment also verify it (four-eyes)? Also Q-41\u00e2\u20ac\u00a6Q-43 (patient visibility, AI label, approve with [missing])",
   "open_questions": 37,
   "assumptions": 37,
   "handoff_ready": false,
-  "last_session": "2026-12-02",
-  "last_updated": "2026-12-02"
+  "last_session": "2026-12-06",
+  "last_updated": "2026-12-06"
 }

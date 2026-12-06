@@ -4,6 +4,11 @@ last_updated: 2026-12-02
 ---
 # Session log
 
+## 2026-12-06 (handoff, Vercel deploy, live-site check)
+- **Asked:** fill the handoff, deploy on Vercel with live AI, check the whole flow in a visible browser.
+- **Did:** HANDOFF.md filled and packager run (6.5). `DATABASE_AUTH_TOKEN` support in `src/db/client.ts` and fixture tracing in `next.config.ts` for Vercel. `docs/DEPLOY-VERCEL.md`. `tools/e2e-live-site.mjs` walked the deployed site: 19/20 steps passed; the failed step looks like slowness (page loads 4-5s, saves 5-9s, live AI 29s local / 59s on Vercel). Likely region mismatch Vercel vs Turso `[UNKNOWN]`.
+- **Open:** match regions, clean full e2e, `.env.example` (owner), live site data was mutated (needs a fresh Turso seed).
+
 ## 2026-12-03 (README restructured like NiryatIQ)
 - **Asked:** README with a banner, a clickable pitch poster with timestamps, and the same flow as NiryatIQ's.
 - **Did:** `tools/video/make-readme-assets.mjs` makes `docs/assets/banner.png`, four demo GIFs and `docs/pitch/pitch-poster.jpg`; `docs/assets/pipeline.svg`; README now has banner, pitch/demo/deck table, chapter timestamps, "See it move", pipeline. 254 tests re-verified.
