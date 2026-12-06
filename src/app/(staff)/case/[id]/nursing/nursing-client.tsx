@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { VoiceTextarea } from "../../../../../components/case/voice-textarea";
 import { ActionNotice, Field, FIELD, useCaseAction } from "../../../../../components/case/action-ui";
 import { ClearanceBlock } from "../../../../../components/case/clearance-block";
 import { when } from "../../../../../components/case/format";
@@ -114,7 +115,7 @@ function ItemRow({ caseId, item, asOf, editable }: { caseId: string; item: Row; 
           </fieldset>
           {needsReason ? (
             <Field label="Reason" hint={pending ? "Required. It shows on the case and in its history." : "Required for a correction. The earlier value stays in the history."}>
-              {(id) => <textarea id={id} rows={2} className={FIELD} value={reason} onChange={(e) => setReason(e.target.value)} />}
+              {(id) => <VoiceTextarea id={id} rows={2} className={FIELD} value={reason} onValueChange={setReason} />}
             </Field>
           ) : null}
           <div className="flex gap-2">

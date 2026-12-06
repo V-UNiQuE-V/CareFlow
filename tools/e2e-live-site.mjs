@@ -10,8 +10,11 @@ const SITE = (process.env.SITE ?? "").replace(/\/$/, "");
 if (!SITE) throw new Error("set SITE=https://...");
 const CASE = "/case/CF-DEMO-001";
 const SLOW = Number(process.env.SLOWMO ?? 350);
-const browser = await chromium.launch({ channel: "msedge", headless: false, slowMo: SLOW });
-const ctx = await browser.newContext({ viewport: { width: 1360, height: 860 } });
+const RECORD = process.env.RECORD; // directory: record a video of the walkthrough (fixed 1440x900 window)
+const browser = await chromium.launch({ channel: process.env.CHANNEL ?? "msedge", headless: process.env.HEADLESS === "1", slowMo: SLOW, args: ["--start-maximized"] });
+const ctx = await browser.newContext(
+  RECORD ? { viewport: { width: 1440, height: 900 }, recordVideo: { dir: RECORD, size: { width: 1440, height: 900 } } } : { viewport: null },
+);
 const page = await ctx.newPage();
 page.setDefaultTimeout(20000);
 
@@ -160,4 +163,5 @@ for (const r of bad) console.log(` - ${r.name}: ${r.note}`);
 const slow = [...results].sort((a, b) => b.ms - a.ms).slice(0, 4);
 console.log("slowest:", slow.map((r) => `${r.name} ${(r.ms / 1000).toFixed(1)}s`).join(" | "));
 await page.waitForTimeout(4000);
+await ctx.close(); // finishes the video file
 await browser.close();

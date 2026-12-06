@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { VoiceTextarea } from "../../../../../components/case/voice-textarea";
 import { ActionNotice, Field, FIELD, useCaseAction } from "../../../../../components/case/action-ui";
 import { when } from "../../../../../components/case/format";
 import { AiDraftRequest, type AiAvailability } from "../../../../../components/assist/ai-draft-request";
@@ -172,7 +173,7 @@ function DraftReview({ caseId, draft, asOf, canApprove, canReject }: { caseId: s
         {draft.source === "ai" ? <p className="text-[13px] text-muted-foreground">Written by AI from the admission record and the doctor&rsquo;s notes. Check every fact before approving.</p> : null}
         {rejecting ? (
           <Field label="Why is this draft rejected?" hint="The author sees this reason. The draft is kept in the history.">
-            {(id) => <textarea id={id} className={FIELD} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
+            {(id) => <VoiceTextarea id={id} className={FIELD} rows={3} value={reason} onValueChange={setReason} />}
           </Field>
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
@@ -226,8 +227,8 @@ function Editor({ caseId, kind, title, nextVersion, start, fromAi, primary }: { 
           act.run(() => saveDocumentDraftAction({ caseId, kind, body }), `Saved as version ${nextVersion}, a draft waiting for a doctor's approval.`);
         }}
       >
-        <Field label={title} hint={nextVersion === 1 ? "Write by hand. It is saved as a draft." : fromAi ? "Starts from the AI draft. Your revision is saved as your own version; the AI version stays in the history." : "Starts from the latest version. Saving keeps every earlier version."}>
-          {(id) => <textarea id={id} className={`${FIELD} min-h-48 leading-relaxed`} value={body} onChange={(e) => setBody(e.target.value)} />}
+        <Field label={title} hint={nextVersion === 1 ? "Type it, or speak it. It is saved as a draft." : fromAi ? "Starts from the AI draft. Your revision is saved as your own version; the AI version stays in the history." : "Starts from the latest version. Saving keeps every earlier version."}>
+          {(id) => <VoiceTextarea id={id} className={`${FIELD} min-h-48 leading-relaxed`} value={body} onValueChange={setBody} />}
         </Field>
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" variant={primary ? "default" : "outline"} disabled={act.pending || unchanged}>

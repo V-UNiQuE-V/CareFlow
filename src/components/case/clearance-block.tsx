@@ -5,6 +5,7 @@
  * but the server re-checks and its refusal (with the engine's reasons) is what the notice shows.
  */
 import { useState } from "react";
+import { VoiceTextarea } from "./voice-textarea";
 import type { ClearanceView } from "../../server/view-types";
 import { grantFinancialClearanceAction, revokeFinancialClearanceAction, revokeNursingClearanceAction, submitNursingClearanceAction } from "../../server/actions";
 import { Button } from "../ui/button";
@@ -84,7 +85,7 @@ export function ClearanceBlock({ caseId, clearance, asOf, canAct, blockers }: { 
           revoking ? (
             <div className="space-y-2">
               <Field label="Why is this clearance withdrawn?" hint="Kept in the case history with your name and the time.">
-                {(id) => <textarea id={id} rows={2} className={FIELD} value={reason} onChange={(e) => setReason(e.target.value)} />}
+                {(id) => <VoiceTextarea id={id} rows={2} className={FIELD} value={reason} onValueChange={setReason} />}
               </Field>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={revoke} disabled={act.pending}>

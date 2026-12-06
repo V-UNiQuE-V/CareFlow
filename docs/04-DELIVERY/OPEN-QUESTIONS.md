@@ -63,5 +63,6 @@ All 12 rules come from PRD §10.3 `[CONFIRMED]`. The PRD does not define them pr
 | Q-42 | When a doctor edits an AI draft, is the result still "AI-assisted" on the official document? | Medico-legal labelling (AC-05.2) | `[ASSUMED]` the doctor's revision is `manual`; the AI version stays in history (D-41) | Open |
 | Q-43 | May a doctor approve a document that still contains `[missing]` markers? | Safety of official documents | `[ASSUMED]` yes (the doctor is responsible); the draft screen lists the gaps next to Approve. No block built | Open |
 | Q-44 | Is sending synthetic demo data to Groq / OpenRouter (not only Anthropic) acceptable for recording and demos? (§9.6, B-08, Q-22) | Privacy | `[ASSUMED]` yes, synthetic data only; real data never | Open |
+| Q-45 | Voice typing: is browser speech recognition acceptable for a hospital (audio may go to the browser vendor)? Which languages besides English (India)? | `[ASSUMED]` acceptable for the synthetic prototype; English (India) only | owner / hospital |
 
 Counts (1 Dec, end of P4): 32 open · 32 with an `[ASSUMED]` default · Q-13, Q-24, Q-27…Q-31 answered.

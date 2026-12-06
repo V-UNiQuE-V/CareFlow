@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { VoiceTextarea } from "../case/voice-textarea";
 import { ActionNotice, Field, FIELD, useCaseAction } from "../case/action-ui";
 import { Button } from "../ui/button";
 import { draftDischargeSummaryWithAiAction } from "../../server/actions";
@@ -37,7 +38,7 @@ export function AiDraftRequest({ caseId, nextVersion, ai }: { caseId: string; ne
             label="Notes for the draft (optional)"
             hint="Diagnoses, medicines with dose and frequency, follow-up. The draft uses only these notes and the admission record. Anything missing is listed, never guessed."
           >
-            {(id) => <textarea id={id} className={`${FIELD} min-h-24 leading-relaxed`} value={notes} onChange={(e) => setNotes(e.target.value)} />}
+            {(id) => <VoiceTextarea id={id} className={`${FIELD} min-h-24 leading-relaxed`} value={notes} onValueChange={setNotes} />}
           </Field>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" variant="outline" disabled={act.pending}>

@@ -70,6 +70,14 @@ const segments = [
     }),
   },
   {
+    chapter: AUTO,
+    text: "Staff do not have to type by hand. A speak instead of typing button turns speech into text in the box. It only fills the box. Nothing is saved until the doctor presses save.",
+    visual: app(DOC, `${CASE}/documents?doc=discharge_summary`, async (h) => {
+      await h.hover(h.page.getByRole("button", { name: "Speak instead of typing" }));
+      await h.pause(2500);
+    }),
+  },
+  {
     chapter: REVIEW,
     text: "The doctor writes the summary and approves it. Only now is it the official version, and only a doctor can do this.",
     visual: app(DOC, `${CASE}/documents?doc=discharge_summary`, (h) =>

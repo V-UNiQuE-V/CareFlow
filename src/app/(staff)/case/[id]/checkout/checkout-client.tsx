@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { VoiceTextarea } from "../../../../../components/case/voice-textarea";
 import { ActionNotice, Field, FIELD, useCaseAction } from "../../../../../components/case/action-ui";
 import { Button } from "../../../../../components/ui/button";
 import { confirmCheckoutAction, reopenCaseAction } from "../../../../../server/actions";
@@ -59,7 +60,7 @@ export function ReopenCase({ caseId }: { caseId: string }) {
       }}
     >
       <Field label="Why is this case reopened?" hint="Required. Kept in the case history with your name and the time.">
-        {(id) => <textarea id={id} rows={3} className={FIELD} value={reason} onChange={(e) => setReason(e.target.value)} />}
+        {(id) => <VoiceTextarea id={id} rows={3} className={FIELD} value={reason} onValueChange={setReason} />}
       </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="outline" disabled={act.pending}>

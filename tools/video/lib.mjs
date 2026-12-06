@@ -82,7 +82,24 @@ const wavSeconds = (file) => {
   throw new Error("no data chunk in " + file);
 };
 
+/**
+ * VOICE_ENGINE=edge: natural Indian-English voice through the `edge-tts` Python package (pip install --user edge-tts).
+ * NOTE: this sends the narration TEXT (the public storyboard script) to Microsoft's online speech service. No audio or app data leaves.
+ * EDGE_VOICE defaults to en-IN-NeerjaNeural (female). Needs internet. Default engine stays the offline Windows voice.
+ */
+function speakEdge(items, work) {
+  const voice = process.env.EDGE_VOICE || "en-IN-NeerjaNeural";
+  items.forEach((it, i) => {
+    const txt = path.join(work, `edge-${i}.txt`);
+    const mp3 = path.join(work, `edge-${i}.mp3`);
+    writeFileSync(txt, it.text, "utf8");
+    sh("python", ["-m", "edge_tts", "--voice", voice, `--rate=${process.env.EDGE_RATE ?? "-4%"}`, "--file", txt, "--write-media", mp3]);
+    sh(FFMPEG, ["-loglevel", "error", "-y", "-i", mp3, "-ar", "48000", "-ac", "1", it.out]);
+  });
+}
+
 function speakAll(items, work) {
+  if (process.env.VOICE_ENGINE === "edge") return speakEdge(items, work);
   // items: [{ out, text }]; one PowerShell run for all of them
   const manifest = path.join(work, "tts.json");
   writeFileSync(manifest, JSON.stringify(items));

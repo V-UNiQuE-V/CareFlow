@@ -4,6 +4,11 @@ last_updated: 2026-12-02
 ---
 # Session log
 
+## 2026-12-06 (voice typing, walkthrough video)
+- **Asked:** voice so staff need not type by hand; a recorded Playwright walkthrough with narration; a more human Indian female voice.
+- **Did:** `VoiceTextarea` (browser speech recognition, fills the box only, D-47/Q-45) on 6 text boxes; 258 tests. Rebuilt `docs/demo/careflow-automation.mp4` (3:26, includes a voice-typing segment, Zira voice). `VOICE_ENGINE=edge` added to `tools/video/lib.mjs`; the `edge-tts` install was blocked, so the owner must run `pip install --user edge-tts`. Live-site tour script `tools/tour-live-site.mjs`.
+- **Open:** voice typing untested with a real microphone; re-voice the video after the install.
+
 ## 2026-12-06 (latency fix, automation video)
 - **Asked:** is it fully automated; fix Vercel latency (or move to Render); record a video showing automatic vs human-review steps.
 - **Did:** found functions in iad1 vs Turso in Mumbai and ~8 sequential queries per case view. `src/server/views.ts` reads in parallel; `vercel.json` regions bom1; `maxDuration = 60` on AI pages (D-46). New storyboard `tools/video/automation.mjs`. 254 tests and build pass.

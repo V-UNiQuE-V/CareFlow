@@ -4,6 +4,11 @@ last_updated: 2026-12-02
 ---
 # Changelog
 
+## 2026-12-06
+- Voice typing: "Speak instead of typing" button on the document editor, AI notes and reason boxes (browser speech recognition; fills the box only).
+- Faster pages on Vercel: functions in Mumbai, case and history reads in parallel.
+- Automation video and a live-site tour script.
+
 ## 2026-12-03 (README)
 - README: banner, clickable pitch poster, chapter timestamps for both videos, animated demo clips, pipeline diagram.
 
