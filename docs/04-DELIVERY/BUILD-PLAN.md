@@ -97,7 +97,7 @@ flowchart LR
 - [x] 6.2 Non-colour status check (B-07: every `.status` pill has text and an icon, `zz-a11y.spec.ts`), failure-state check (B-06: `p3-flows.spec.ts` refused reassign/block keep the input)
 - [x] 6.3 Synthetic demo case `CF-DEMO-001` matches the PRD §7 table: the same 8 activities and responsible groups (`p6-demo-case.test.ts`). Patient/admission labels differ (Meera Nair, ADM-2026-1127, not "Demonstration Patient A", DEMO-ADM-001) because §7 says "illustrative only" [DECISION D-45]. The seed starts at the beginning of the journey; the table's statuses are an end-state example
 - [x] 6.4 Limitations section (not clinically validated, §13.5): `README.md`
-- [ ] 6.5 Run `handoff` skill; HANDOFF.md filled
+- [x] 6.5 Run `handoff` skill; HANDOFF.md filled
 
 ## Next 3
 1. Owner: approve (or not) recording real AI fixtures (5.7), then P6 (one e2e spec per scenario A–H, axe, demo case).

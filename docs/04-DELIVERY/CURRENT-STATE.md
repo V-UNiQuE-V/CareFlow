@@ -3,7 +3,9 @@ doc: current-state
 status: filled
 last_updated: 2026-12-02
 ---
-# Current state (1 Dec 2026, end of P3a + P3b)
+# Current state (updated 3 Dec 2026)
+
+> **3 Dec:** 254 unit tests (36 files) pass. 4/5 AI fixtures are recorded (see below); the "hand-written / never called a real provider" notes further down are superseded. P6 6.1–6.4 done, 6.5 handoff written. Pitch and demo videos in `docs/pitch`, `docs/demo`. README restructured. Clean full e2e on production build still unconfirmed.
 
 ## Summary `[OBSERVED]`
 - **P3 and P4 are complete (1 Dec).** Real and tested: the engine, the server actions, the dashboard, patient lookup and new request, the case overview with task controls, the four department screens, checkout and history.

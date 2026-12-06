@@ -26,3 +26,6 @@ data/*.db
 
 # video build scratch
 data/video-work*/
+
+# handoff packages
+handoff/

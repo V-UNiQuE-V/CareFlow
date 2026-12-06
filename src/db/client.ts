@@ -8,7 +8,8 @@ export const DEFAULT_DB_URL = "file:data/careflow.db";
 export const MIGRATIONS_DIR = path.join(process.cwd(), "src", "db", "migrations");
 
 export function createDb(url: string = process.env.DATABASE_URL ?? DEFAULT_DB_URL) {
-  const client = createClient({ url });
+  // DATABASE_AUTH_TOKEN is only needed for a hosted libSQL database (e.g. Turso); a local file ignores it.
+  const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
   const db = drizzle(client, { schema });
   return Object.assign(db, { $close: () => client.close() });
 }
