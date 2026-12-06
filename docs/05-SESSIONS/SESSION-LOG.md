@@ -4,6 +4,11 @@ last_updated: 2026-12-02
 ---
 # Session log
 
+## 2026-12-06 (latency fix, automation video)
+- **Asked:** is it fully automated; fix Vercel latency (or move to Render); record a video showing automatic vs human-review steps.
+- **Did:** found functions in iad1 vs Turso in Mumbai and ~8 sequential queries per case view. `src/server/views.ts` reads in parallel; `vercel.json` regions bom1; `maxDuration = 60` on AI pages (D-46). New storyboard `tools/video/automation.mjs`. 254 tests and build pass.
+- **Open:** re-measure the live site after redeploy; confirm video output.
+
 ## 2026-12-06 (handoff, Vercel deploy, live-site check)
 - **Asked:** fill the handoff, deploy on Vercel with live AI, check the whole flow in a visible browser.
 - **Did:** HANDOFF.md filled and packager run (6.5). `DATABASE_AUTH_TOKEN` support in `src/db/client.ts` and fixture tracing in `next.config.ts` for Vercel. `docs/DEPLOY-VERCEL.md`. `tools/e2e-live-site.mjs` walked the deployed site: 19/20 steps passed; the failed step looks like slowness (page loads 4-5s, saves 5-9s, live AI 29s local / 59s on Vercel). Likely region mismatch Vercel vs Turso `[UNKNOWN]`.
