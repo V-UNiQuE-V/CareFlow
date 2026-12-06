@@ -215,13 +215,17 @@ function ViewerSwitch({ collapsed, viewer, people }: { collapsed: boolean; viewe
         {initials}
       </span>
       {!collapsed && (
-        <label className="min-w-0 flex-1 leading-tight">
+        <label className="relative -my-1 min-w-0 flex-1 rounded-md py-1 leading-tight hover:bg-muted has-[select:focus-visible]:ring-2 has-[select:focus-visible]:ring-ring">
           <span className="block text-[12px] text-muted-foreground">Viewing as</span>
+          {/* The name wraps instead of being cut off; the real select sits invisibly on top so it still works with keyboard and screen readers. */}
+          <span aria-hidden="true" className="block break-words text-[13px] font-medium leading-snug">
+            {viewer.name}
+          </span>
           <select
             name="uid"
             defaultValue={viewer.id}
             onChange={() => form.current?.requestSubmit()}
-            className="-ml-1 w-full truncate rounded-md bg-transparent px-1 py-0.5 text-[13px] font-medium hover:bg-muted"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           >
             {people.map((p) => (
               <option key={p.id} value={p.id}>

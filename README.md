@@ -158,16 +158,16 @@ Today those steps live in separate registers, phone calls and WhatsApp groups. A
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screens/p4/u-admin-sen_case_CF-DEMO-001-light-desktop.png" alt="Case overview"><br><sub><b>Case overview</b>: all eight tasks, owners, status in words and icons, and why the case is not ready.</sub></td>
-<td width="50%"><img src="docs/screens/p5/doc_documents_ai-draft.png" alt="AI draft waiting for a doctor"><br><sub><b>AI draft, not approved</b>: labelled, with the missing facts listed, waiting for a doctor.</sub></td>
+<td width="50%"><img src="docs/screens/readme/case-overview.png" alt="Case overview"><br><sub><b>Case overview</b>: all eight tasks, owners, status in words and icons, and why the case is not ready.</sub></td>
+<td width="50%"><img src="docs/screens/readme/ai-draft.png" alt="AI draft waiting for a doctor"><br><sub><b>AI draft, not approved</b>: labelled, with the missing facts listed, waiting for a doctor.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screens/p4/u-nurse-das_case_CF-DEMO-001_nursing-light-desktop.png" alt="Nursing checklist"><br><sub><b>Nursing checklist</b>: items closed one by one, then clearance.</sub></td>
-<td width="50%"><img src="docs/screens/p4/u-bill-rao_case_CF-DEMO-001_billing-light-desktop.png" alt="Billing"><br><sub><b>Billing</b>: an unverified payment is not counted as paid.</sub></td>
+<td width="50%"><img src="docs/screens/readme/nursing.png" alt="Nursing checklist"><br><sub><b>Nursing checklist</b>: items closed one by one, then clearance.</sub></td>
+<td width="50%"><img src="docs/screens/readme/billing.png" alt="Billing"><br><sub><b>Billing</b>: an unverified payment is not counted as paid.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/screens/p4/u-admin-sen_case_CF-DEMO-001_checkout-light-desktop.png" alt="Checkout"><br><sub><b>Checkout</b>: the desk confirms only when the engine says ready.</sub></td>
-<td width="50%"><img src="docs/screens/p5/patient_view_desktop.png" alt="Patient view"><br><sub><b>Patient view</b>: read-only progress and approved content, by private link.</sub></td>
+<td width="50%"><img src="docs/screens/readme/checkout.png" alt="Checkout"><br><sub><b>Checkout</b>: the desk confirms only when the engine says ready.</sub></td>
+<td width="50%"><img src="docs/screens/readme/patient-view.png" alt="Patient view"><br><sub><b>Patient view</b>: read-only progress and approved content, by private link.</sub></td>
 </tr>
 </table>
 
