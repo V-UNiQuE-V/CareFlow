@@ -21,10 +21,10 @@ const AREAS: { key: HistoryEntry["area"] | "all"; label: string }[] = [
 /** FR-12, BUILD-PLAN 3.4: who did what, to which item, when; newest first, from the append-only audit log. */
 export default async function HistoryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ area?: string }> }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const page = await loadCasePage(id);
+  // Both reads only need the route id, so run them together (each is a round trip to the remote database).
+  const [page, r] = await Promise.all([loadCasePage(id), getCaseHistoryAction(id)]);
   if (!page.ok) return <CaseReadError message={page.message} />;
   const { view } = page;
-  const r = await getCaseHistoryAction(view.case.id);
   if (!r.ok) return <CaseReadError message={r.message} />;
 
   const area = AREAS.find((a) => a.key === sp.area)?.key ?? "all";
