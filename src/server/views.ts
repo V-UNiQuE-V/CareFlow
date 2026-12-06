@@ -28,40 +28,45 @@ const stamp = (names: Names, by: string | null, at: string | null) => (by && at 
 
 /** Builds one case view from the DB. Throws ActionFailure("not_found") for an unknown id. */
 export async function loadCaseView(q: Queryable, caseId: string, now: string, names?: Names): Promise<CaseView> {
-  const loaded = await loadCase(q, caseId);
+  // Independent reads run together: against a remote database every sequential query costs a network round trip.
+  const [loaded, nm, docRows, payRows, clrRows] = await Promise.all([
+    loadCase(q, caseId),
+    names ?? nameMap(q),
+    q.select().from(documents).where(eq(documents.caseId, caseId)),
+    q.select().from(payments).where(eq(payments.caseId, caseId)).orderBy(asc(payments.createdAt)),
+    q.select().from(clearances).where(eq(clearances.caseId, caseId)),
+  ]);
+  names = nm;
   const s = loaded.snapshot;
   const row = loaded.row;
-  names ??= await nameMap(q);
 
-  const [adm] = await q
-    .select({
-      admissionNo: admissions.admissionNo,
-      ward: admissions.ward,
-      bed: admissions.bed,
-      attendingDoctorId: admissions.attendingDoctorId,
-      name: patients.fullName,
-      mrn: patients.mrn,
-    })
-    .from(admissions)
-    .innerJoin(patients, eq(patients.id, admissions.patientId))
-    .where(eq(admissions.id, row.admissionId))
-    .limit(1);
-
-  const docRows = await q.select().from(documents).where(eq(documents.caseId, caseId));
-  const versionRows = docRows.length
-    ? await q
-        .select()
-        .from(documentVersions)
-        .where(
-          inArray(
-            documentVersions.documentId,
-            docRows.map((d) => d.id),
-          ),
-        )
-        .orderBy(desc(documentVersions.version))
-    : [];
-  const payRows = await q.select().from(payments).where(eq(payments.caseId, caseId)).orderBy(asc(payments.createdAt));
-  const clrRows = await q.select().from(clearances).where(eq(clearances.caseId, caseId));
+  const [[adm], versionRows] = await Promise.all([
+    q
+      .select({
+        admissionNo: admissions.admissionNo,
+        ward: admissions.ward,
+        bed: admissions.bed,
+        attendingDoctorId: admissions.attendingDoctorId,
+        name: patients.fullName,
+        mrn: patients.mrn,
+      })
+      .from(admissions)
+      .innerJoin(patients, eq(patients.id, admissions.patientId))
+      .where(eq(admissions.id, row.admissionId))
+      .limit(1),
+    docRows.length
+      ? q
+          .select()
+          .from(documentVersions)
+          .where(
+            inArray(
+              documentVersions.documentId,
+              docRows.map((d) => d.id),
+            ),
+          )
+          .orderBy(desc(documentVersions.version))
+      : Promise.resolve([] as (typeof documentVersions.$inferSelect)[]),
+  ]);
 
   const discharged = stamp(names, row.dischargedById, row.dischargedAt);
   const b = balance(s);

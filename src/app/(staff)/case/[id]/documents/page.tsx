@@ -7,6 +7,9 @@ import { aiAvailability } from "../../../../../lib/llm";
 import { loadCasePage } from "../load";
 import { ClinicalDecision, DocumentWorkspace, type VersionRow } from "./documents-client";
 
+// AI drafts can take a while on a free model; allow the server action to finish.
+export const maxDuration = 60;
+
 export const metadata = { title: "Documents, CareFlow" };
 
 const KINDS: { kind: DocumentKind; title: string }[] = [

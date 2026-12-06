@@ -5,6 +5,9 @@ import { getNursingChecklistAction } from "../../../../../server/actions";
 import { loadCasePage } from "../load";
 import { NursingChecklist, NursingClearance } from "./nursing-client";
 
+// AI drafts can take a while on a free model; allow the server action to finish.
+export const maxDuration = 60;
+
 export const metadata = { title: "Nursing, CareFlow" };
 
 /** FR-06, BUILD-PLAN 4.2: nurse records each checklist item, then submits nursing clearance. */

@@ -15,6 +15,9 @@ import { getCurrentUser } from "../../../../lib/auth/session";
 import { aiAvailability } from "../../../../lib/llm";
 import { getCaseViewAction, listStaffAction } from "../../../../server/actions";
 
+// AI drafts can take a while on a free model; allow the server action to finish.
+export const maxDuration = 60;
+
 export const metadata = { title: "Discharge case, CareFlow" };
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {

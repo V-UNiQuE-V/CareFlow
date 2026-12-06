@@ -6,6 +6,9 @@ import { getBillingAction } from "../../../../../server/actions";
 import { loadCasePage } from "../load";
 import { AdjustmentsSection, BillPrepared, BillSummary, ChargesSection, InsuranceSection, PaymentsSection } from "./billing-client";
 
+// AI drafts can take a while on a free model; allow the server action to finish.
+export const maxDuration = 60;
+
 export const metadata = { title: "Billing, CareFlow" };
 
 /**

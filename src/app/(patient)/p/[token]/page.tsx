@@ -6,6 +6,9 @@ import { aiAvailability } from "../../../../lib/llm";
 import { getPatientView } from "../../../../server/patient";
 import { ExplainForPatient } from "./explain";
 
+// AI drafts can take a while on a free model; allow the server action to finish.
+export const maxDuration = 60;
+
 export const metadata = { title: "Your discharge, CareFlow", robots: { index: false } };
 
 /** FR-09 / BUILD-PLAN 5.5: read-only patient view via the synthetic access link (Q-14). */
