@@ -4,6 +4,11 @@ last_updated: 2026-12-02
 ---
 # Session log
 
+## 2026-12-07 (live demo video, cleanup)
+- **Asked:** a demo video like the reference (real screen recording, voice-over only); then clean the project.
+- **Did:** `tools/video/live-record.mjs` records a visible Edge window on the deployed site with an Indian-English voice-over (`docs/demo/careflow-live-demo.mp4`, 3:26); `tools/video/screen.mjs` made `careflow-walkthrough.mp4`. Removed the older demo and automation videos and their storyboards, the live tour script, local test databases, logs, build leftovers and the stale handoff package. README updated.
+- **Left alone on purpose:** the owner's reference videos `docs/pitch_video.mp4` and `docs/demo_video.mp4`, the pitch video, screenshots, and `data/careflow.db`.
+
 ## 2026-12-06 (voice typing, walkthrough video)
 - **Asked:** voice so staff need not type by hand; a recorded Playwright walkthrough with narration; a more human Indian female voice.
 - **Did:** `VoiceTextarea` (browser speech recognition, fills the box only, D-47/Q-45) on 6 text boxes; 258 tests. Rebuilt `docs/demo/careflow-automation.mp4` (3:26, includes a voice-typing segment, Zira voice). `VOICE_ENGINE=edge` added to `tools/video/lib.mjs`; the `edge-tts` install was blocked, so the owner must run `pip install --user edge-tts`. Live-site tour script `tools/tour-live-site.mjs`.

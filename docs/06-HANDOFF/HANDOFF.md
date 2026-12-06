@@ -36,7 +36,7 @@ Screens → server actions (role check first) → workflow engine + audit (one t
 All data is synthetic, defined in code: `data/seed/seed-data.ts`, written by `data/seed/seed.ts`. AI fixtures in `fixtures/llm/` (`_provenance.json` says how each was made). Keys live only in `.env` (never committed). Accounts: demo sign-in only.
 
 ## Demo script
-`CF-DEMO-001` through the 12 steps in the README ("Try it in 10 minutes"); same flow in `docs/demo/careflow-demo.mp4`.
+`CF-DEMO-001` through the 12 steps in the README ("Try it in 10 minutes"); same flow in `docs/demo/careflow-live-demo.mp4`.
 
 ## Scenario evidence
 A, B, C, D, H: `e2e/discharge.spec.ts` · E: `e2e/sc-e-ai-off.spec.ts` · F: `e2e/00-sc-f-ai-review.spec.ts` · G: `e2e/p3-flows.spec.ts`. Unit: 254 passing (36 files), re-verified 2026-12-03.

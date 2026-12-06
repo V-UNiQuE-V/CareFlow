@@ -53,10 +53,8 @@
 | | What it is | Open |
 |---|---|---|
 | **Pitch video** · 3:23 | The problem, our answer, how it works, a live look at the prototype, proof, limits, what is next | [**Watch the MP4**](docs/pitch/careflow-pitch.mp4) |
-| **Demo video** · 3:52 | The whole discharge of `CF-DEMO-001`, role by role, on the running app | [**Watch the MP4**](docs/demo/careflow-demo.mp4) |
 | **Live demo video** · 3:26 | A real screen recording on the deployed site (browser tabs and address bar visible), role by role, with a voice-over | [**Watch the MP4**](docs/demo/careflow-live-demo.mp4) |
 | **Walkthrough video** · 6:02 | A plain screen recording of the whole discharge, role by role, with a voice-over and no captions | [**Watch the MP4**](docs/demo/careflow-walkthrough.mp4) |
-| **Automation video** · 3:13 | One discharge with every step labelled AUTOMATIC (the system does it) or HUMAN (a person must act or approve) | [**Watch the MP4**](docs/demo/careflow-automation.mp4) |
 | **Presentation** · 13 slides | The project deck: problem, literature, method, references | [**Open the PDF**](docs/AVISHKAR.pdf) |
 
 **Pitch chapters**
@@ -70,21 +68,7 @@
 | 2:33 | Proof and limits | 254 tests, scenarios A–H, axe; what this is not |
 | 2:59 | What is next | Real sign-in, hospital rules, integrations, pilot |
 
-**Demo chapters**
-
-| Time | Chapter | What you see |
-|---|---|---|
-| 0:00 | Intro | The case and the roles |
-| 0:10 | Sign in | Demo role switcher |
-| 0:20 | The doctor | Clinical decision, AI draft, reject, approve |
-| 1:22 | The nurse | Checklist closed item by item |
-| 1:48 | Billing | Unverified payment, verify, financial clearance |
-| 2:15 | Patient and family | Read-only phone page |
-| 2:36 | Nurse submits clearance | Case turns "Ready for checkout" |
-| 2:42 | Discharge desk | Confirm, lock, refused reopen, history |
-| 3:26 | What we proved | The eight tested scenarios |
-
-Both videos are real recordings of the running app (synthetic data) with a Windows text-to-speech voice. Rebuild with `tools/video/run-fresh.sh demo 3300 data/video.db` and `... pitch 3301 data/video-pitch.db` (set `FFMPEG`; run `python tools/video/render-deck.py <dir>` for slides).
+The videos are real recordings of the running app (synthetic data) with an Indian-English voice-over. The pitch video is built with `tools/video/run-fresh.sh pitch 3301 data/video-pitch.db` (set `FFMPEG`; slides from `python tools/video/render-deck.py <dir>`). The live demo is recorded on a real browser window with `tools/video/live-record.mjs` (`SITE`, `PATIENT_TOKEN`, `FFMPEG`; needs `pip install --user edge-tts`). The walkthrough uses `tools/video/screen.mjs` the same way.
 
 <br>
 
